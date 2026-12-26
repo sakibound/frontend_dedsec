@@ -41,34 +41,29 @@
   #intro-line { width: 0; height: 2px; background: #ff1a1a; opacity: 0.85; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
   #intro-sub { font-family: var(--font-term); font-size: 14px; letter-spacing: 0.45em; color: #ff9a9a; opacity: 0.9; }
 
-  #auth-gate {
+  #security-wall {
     position: fixed; inset: 0; z-index: 9600; display: none; align-items: center; justify-content: center;
-    padding: 24px; background: radial-gradient(circle at 50% 30%, rgba(225,29,72,0.14), rgba(4,4,8,0.92) 72%);
+    padding: 24px; background: radial-gradient(circle at 50% 30%, rgba(225,29,72,0.16), rgba(4,4,8,0.94) 72%);
     backdrop-filter: blur(8px); font-family: var(--font-term);
   }
-  #auth-gate.open { display: flex; }
-  .auth-card {
-    width: min(440px, 94vw); background: rgba(10,10,15,0.95); border: 1px solid rgba(255,255,255,0.14);
-    border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 13px;
+  #security-wall.open { display: flex; }
+  .wall-card {
+    width: min(460px, 94vw); background: rgba(10,10,15,0.94); border: 1px solid rgba(225,29,72,0.55);
+    border-radius: 14px; padding: 26px 24px; display: flex; flex-direction: column; gap: 14px;
     box-shadow: 0 24px 70px rgba(0,0,0,0.75);
   }
-  .auth-tabs { display: flex; gap: 6px; background: rgba(0,0,0,0.45); padding: 4px; border-radius: 9px; border: 1px solid var(--border); }
-  .auth-tab {
-    flex: 1; border: none; background: transparent; color: var(--text-dim); cursor: pointer;
-    font-family: var(--font-term); font-size: 11px; font-weight: 700; padding: 7px; border-radius: 6px;
-  }
-  .auth-tab.active { background: var(--accent-soft); color: #fff; border: 1px solid rgba(225,29,72,0.55); }
-  .auth-title { font-family: var(--font-display); font-style: italic; font-size: 20px; font-weight: 700; letter-spacing: 0.1em; color: #f4f4f5; }
-  .auth-field { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--text-dim); }
-  .auth-submit {
+  .wall-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .wall-title { font-family: var(--font-display); font-style: italic; font-size: 20px; font-weight: 700; letter-spacing: 0.14em; color: #ff2a3c; }
+  .wall-pill { font-size: 10px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(251,113,133,0.45); color: #fecdd3; background: rgba(225,29,72,0.16); }
+  .wall-field { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--text-dim); }
+  .wall-submit {
     width: 100%; border: none; border-radius: 8px; padding: 10px 14px; cursor: pointer;
-    background: #e11d48; color: #fff; font-family: var(--font-term); font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+    background: #e11d48; color: #fff; font-family: var(--font-term); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
   }
-  .auth-submit:hover { background: #f43f5e; }
-  .auth-submit:disabled { opacity: 0.5; cursor: not-allowed; }
-  .auth-err { min-height: 18px; font-size: 11px; color: #fb7185; }
-  .auth-info { font-size: 11px; color: #a7f3d0; min-height: 14px; }
-  .auth-lock { color: #fda4af; font-size: 11px; }
+  .wall-submit:hover { background: #f43f5e; }
+  .wall-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .wall-err { min-height: 18px; font-size: 11px; color: #fb7185; }
+  .wall-lock { color: #fda4af; font-size: 11px; }
 
   .app { position: relative; z-index: 2; height: 100vh; width: 100vw; padding: 12px 16px; display: flex; flex-direction: column; gap: 9px; opacity: 0; transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
   .app.ready { opacity: 1; pointer-events: auto; }
@@ -179,51 +174,26 @@
     <div id="intro-sub">by Sakib</div>
   </div>
 
-  <section id="auth-gate" aria-modal="true" aria-labelledby="auth-title">
-    <div class="auth-card">
-      <div class="auth-title" id="auth-title">Dedsec Account</div>
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="tab-login" onclick="setAuthMode('login')">SIGN IN</button>
-        <button type="button" class="auth-tab" id="tab-signup" onclick="setAuthMode('signup')">SIGN UP</button>
+  <section id="security-wall" aria-modal="true" aria-labelledby="wall-title">
+    <div class="wall-card">
+      <div class="wall-header">
+        <div class="wall-title" id="wall-title">SECURITY WALL</div>
+        <span class="wall-pill" id="wall-state-pill">LOCKED</span>
       </div>
-
-      <div id="login-form" style="display:flex;flex-direction:column;gap:10px;">
-        <div class="dock-note">Sign in with your username, password, and passkey.</div>
-        <div class="auth-field">
-          <label for="login-user">Username</label>
-          <input id="login-user" class="inp" placeholder="username" autocomplete="username" />
-        </div>
-        <div class="auth-field">
-          <label for="login-password">Password</label>
-          <input id="login-password" class="inp" type="password" placeholder="password" autocomplete="current-password" />
-        </div>
-        <div class="auth-field">
-          <label for="login-passkey">Passkey</label>
-          <input id="login-passkey" class="inp" type="password" placeholder="passkey" autocomplete="one-time-code" />
-        </div>
-        <button type="button" class="auth-submit" id="login-submit-btn" onclick="submitLogin()">SIGN IN</button>
+      <div class="dock-note">
+        Operator entry requires <strong>Password</strong> and <strong>Passkey</strong> verified server-side.
       </div>
-
-      <div id="signup-form" style="display:none;flex-direction:column;gap:10px;">
-        <div class="dock-note">Create an operator account (requires invite code if enabled on server).</div>
-        <div class="auth-field">
-          <label for="signup-user">Username</label>
-          <input id="signup-user" class="inp" placeholder="choose username" autocomplete="username" />
-        </div>
-        <div class="auth-field">
-          <label for="signup-password">Password</label>
-          <input id="signup-password" class="inp" type="password" placeholder="min 8 chars" autocomplete="new-password" />
-        </div>
-        <div class="auth-field">
-          <label for="signup-invite">Invite Code</label>
-          <input id="signup-invite" class="inp" type="password" placeholder="invite code" autocomplete="off" />
-        </div>
-        <button type="button" class="auth-submit" id="signup-submit-btn" onclick="submitSignup()">CREATE ACCOUNT</button>
+      <div class="wall-field">
+        <label for="wall-password">Password</label>
+        <input id="wall-password" class="inp" type="password" placeholder="operator password" autocomplete="current-password" />
       </div>
-
-      <div class="auth-lock" id="auth-lockout"></div>
-      <div class="auth-info" id="auth-info"></div>
-      <div class="auth-err" id="auth-err"></div>
+      <div class="wall-field">
+        <label for="wall-passkey">Passkey</label>
+        <input id="wall-passkey" class="inp" type="password" placeholder="operator passkey" autocomplete="one-time-code" />
+      </div>
+      <div class="wall-lock" id="wall-lockout"></div>
+      <div class="wall-err" id="wall-err"></div>
+      <button class="wall-submit" id="wall-submit-btn" onclick="submitSecurityWall()">VERIFY &amp; ENTER</button>
     </div>
   </section>
 
@@ -232,11 +202,11 @@
       <div class="brand"><span class="brand-dot"></span><div class="brand-name">Dedsec by sakib v1 (beta)</div></div>
       <div class="hud-right">
         <span id="bridge-status">BRIDGE: LOCAL</span>
-        <span id="auth-status">SESSION: SIGNED OUT</span>
+        <span id="auth-status">AUTH: LOCKED</span>
         <span id="key-status">KEY: SERVER-MANAGED</span>
         <button class="btn-hud" id="rail-btn" onclick="toggleRail()">DECK: ON</button>
         <button class="btn-hud" id="lab-btn" onclick="toggleLab()">LAB: OFF</button>
-        <button class="btn-hud" onclick="signOut()">SIGN OUT</button>
+        <button class="btn-hud" onclick="lockWorkstation()">LOCK</button>
         <button class="btn-hud" onclick="openDrawer()">DRAWER</button>
       </div>
     </header>
@@ -315,7 +285,7 @@
             <select id="dc-action" class="inp">
               <option value="D1">D1 Audit Flood</option>
               <option value="D2">D2 Kick Members</option>
-              <option value="D3">D3 Ban & DM</option>
+              <option value="D3">D3 Ban &amp; DM</option>
               <option value="D4">D4 Batch Ban</option>
               <option value="D5">D5 Nuke Guild</option>
             </select>
@@ -385,6 +355,8 @@
 
     let suite = "sec", bridgeOnline = false, labMode = false, railOpen = true, introDone = false, bootSeqLogged = false;
     let authenticatedUser = "", lockoutTimer = null, lockoutRemaining = 0, csrfToken = "";
+    const API_BASE = (window.DEDSEC_API_BASE || "").replace(/\/+$/, "");
+    function apiUrl(path) { return API_BASE ? `${API_BASE}${path}` : path; }
 
     const termBody = document.getElementById("term-body");
     const cmdInput = document.getElementById("cmd-input");
@@ -460,48 +432,41 @@
       return out;
     }
 
-    function setAuthMode(mode) {
-      const isLogin = mode === "login";
-      document.getElementById("tab-login").classList.toggle("active", isLogin);
-      document.getElementById("tab-signup").classList.toggle("active", !isLogin);
-      document.getElementById("login-form").style.display = isLogin ? "flex" : "none";
-      document.getElementById("signup-form").style.display = isLogin ? "none" : "flex";
-      document.getElementById("auth-err").textContent = "";
-      document.getElementById("auth-info").textContent = "";
-    }
-
     function syncAuthUi() {
       const statusEl = document.getElementById("auth-status");
-      const gate = document.getElementById("auth-gate");
+      const wall = document.getElementById("security-wall");
       const shell = document.getElementById("app-shell");
-      const lockEl = document.getElementById("auth-lockout");
-      const loginBtn = document.getElementById("login-submit-btn");
-      const signupBtn = document.getElementById("signup-submit-btn");
+      const pill = document.getElementById("wall-state-pill");
+      const lockEl = document.getElementById("wall-lockout");
+      const submitBtn = document.getElementById("wall-submit-btn");
 
       if (lockoutRemaining > 0) {
-        lockEl.textContent = `Too many attempts. Try again in ${lockoutRemaining}s.`;
-        statusEl.textContent = "SESSION: COOLDOWN";
-        loginBtn.disabled = true; signupBtn.disabled = true;
+        pill.textContent = `LOCKED ${lockoutRemaining}s`;
+        lockEl.textContent = `Brute-force cooldown active. Retry in ${lockoutRemaining}s.`;
+        statusEl.textContent = "AUTH: LOCKED";
+        submitBtn.disabled = true;
         shell.classList.remove("ready");
-        if (introDone) gate.classList.add("open");
+        if (introDone) wall.classList.add("open");
         return;
       }
       lockEl.textContent = "";
-      loginBtn.disabled = false; signupBtn.disabled = false;
+      submitBtn.disabled = false;
 
       if (authenticatedUser) {
-        statusEl.textContent = `USER: ${authenticatedUser}`;
-        gate.classList.remove("open");
+        statusEl.textContent = `AUTH: ${authenticatedUser}`;
+        pill.textContent = "VERIFIED";
+        wall.classList.remove("open");
         if (introDone) {
           shell.classList.add("ready");
           if (!bootSeqLogged) { bootSeqLogged = true; BOOT_SEQ.forEach(l => logLine(l, "sys")); }
         }
       } else {
-        statusEl.textContent = "SESSION: SIGNED OUT";
+        statusEl.textContent = "AUTH: LOCKED";
+        pill.textContent = "LOCKED";
         shell.classList.remove("ready");
         if (introDone) {
-          gate.classList.add("open");
-          document.getElementById("login-user").focus();
+          wall.classList.add("open");
+          document.getElementById("wall-password").focus();
         }
       }
     }
@@ -519,14 +484,13 @@
 
     async function apiFetch(url, opts = {}) {
       const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
-      if (csrfToken && (opts.method || "GET") !== "GET") headers["X-CSRF-Token"] = csrfToken;
+      const method = (opts.method || "GET").toUpperCase();
+      if (csrfToken && method !== "GET" && method !== "HEAD") headers["X-CSRF-Token"] = csrfToken;
       try {
-        const r = await fetch(url, { method: opts.method || "GET", headers, body: opts.body, credentials: "include", cache: "no-store" });
-        let data = {};
-        try { data = await r.json(); } catch (_) { data = { error: `HTTP ${r.status}` }; }
-        if (data && data.csrf_token) csrfToken = data.csrf_token;
+        const r = await fetch(apiUrl(url), { method, headers, body: opts.body, credentials: "include", cache: "no-store" });
         if (r.status === 429) {
-          startLockoutCountdown(Number(r.headers.get("Retry-After") || data.retry_after || 60));
+          const retryAfter = Number(r.headers.get("Retry-After") || data.retry_after || 60);
+          startLockoutCountdown(retryAfter);
           return { ok: false, status: 429, data };
         }
         if (r.status === 401) {
@@ -547,53 +511,35 @@
       }
     }
 
-    async function submitLogin() {
-      const userId = document.getElementById("login-user").value.trim();
-      const password = document.getElementById("login-password").value;
-      const passkey = document.getElementById("login-passkey").value;
-      const errEl = document.getElementById("auth-err");
-      const btn = document.getElementById("login-submit-btn");
-      if (!userId || !password || !passkey) { errEl.textContent = "Username, password, and passkey are required."; return; }
+    async function submitSecurityWall() {
+      const password = document.getElementById("wall-password").value;
+      const passkey = document.getElementById("wall-passkey").value;
+      const errEl = document.getElementById("wall-err");
+      const btn = document.getElementById("wall-submit-btn");
+      if (!password || !passkey) {
+        errEl.textContent = "Password and passkey are both required.";
+        return;
+      }
       btn.disabled = true; errEl.textContent = "";
-      const res = await apiFetch("/api/auth/login", { method: "POST", body: JSON.stringify({ user_id: userId, password, passkey }) });
+      const res = await apiFetch("/api/auth/login", { method: "POST", body: JSON.stringify({ password, passkey }) });
       btn.disabled = false;
       if (res.ok) {
-        authenticatedUser = res.data.user_id || userId;
-        document.getElementById("login-password").value = "";
-        document.getElementById("login-passkey").value = "";
+        authenticatedUser = res.data.user_id || "sakib";
+        csrfToken = res.data.csrf_token || "";
+        lockoutRemaining = 0;
+        if (lockoutTimer) { clearInterval(lockoutTimer); lockoutTimer = null; }
+        document.getElementById("wall-password").value = "";
+        document.getElementById("wall-passkey").value = "";
         syncAuthUi();
-        logLine(`[auth] Signed in as ${authenticatedUser}.`, "ai", res.data);
+        logLine(`[auth] Security wall cleared for ${authenticatedUser}.`, "ai", res.data);
       } else {
-        errEl.textContent = res.data.error || res.data.detail || `Sign in failed (${res.status})`;
+        errEl.textContent = res.data.error || res.data.detail || `Verification failed (${res.status})`;
       }
     }
 
-    async function submitSignup() {
-      const userId = document.getElementById("signup-user").value.trim();
-      const password = document.getElementById("signup-password").value;
-      const inviteCode = document.getElementById("signup-invite").value.trim();
-      const errEl = document.getElementById("auth-err");
-      const infoEl = document.getElementById("auth-info");
-      const btn = document.getElementById("signup-submit-btn");
-      if (!userId || password.length < 8) { errEl.textContent = "Username and 8+ character password are required."; return; }
-      btn.disabled = true; errEl.textContent = ""; infoEl.textContent = "";
-      const res = await apiFetch("/api/auth/signup", { method: "POST", body: JSON.stringify({ user_id: userId, password, invite_code: inviteCode }) });
-      btn.disabled = false;
-      if (res.ok) {
-        infoEl.textContent = "Account created. You can sign in now.";
-        document.getElementById("signup-password").value = "";
-        document.getElementById("signup-invite").value = "";
-        document.getElementById("login-user").value = userId;
-        setAuthMode("login");
-      } else {
-        errEl.textContent = res.data.error || res.data.detail || `Sign up failed (${res.status})`;
-      }
-    }
-
-    async function signOut() {
+    async function lockWorkstation() {
       await apiFetch("/api/auth/logout", { method: "POST", body: "{}" });
       authenticatedUser = "";
-      csrfToken = "";
       syncAuthUi();
     }
 
@@ -628,7 +574,10 @@
     }
     function toggleDiscordDock(show, code = null) {
       const dock = document.getElementById("discord-dock");
-      if (show) { document.getElementById("ssh-dock").classList.remove("open"); document.getElementById("payload-dock").classList.remove("open"); }
+      if (show) {
+        document.getElementById("ssh-dock").classList.remove("open");
+        document.getElementById("payload-dock").classList.remove("open");
+      }
       dock.classList.toggle("open", !!show);
       if (code) document.getElementById("dc-action").value = code;
       if (show) document.getElementById("dc-guild").focus();
@@ -708,17 +657,16 @@
     }
 
     cmdInput.addEventListener("keydown", e => { if (e.key === "Enter") submitCmd(); });
-    document.getElementById("login-passkey").addEventListener("keydown", e => { if (e.key === "Enter") submitLogin(); });
+    document.getElementById("wall-passkey").addEventListener("keydown", e => { if (e.key === "Enter") submitSecurityWall(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
 
     async function checkHealth() {
       try {
-        const r = await fetch("/api/health", { cache: "no-store", credentials: "include" });
+        const r = await fetch(apiUrl("/api/health"), { cache: "no-store", credentials: "include" });
         if (r.ok) {
           const j = await r.json();
           bridgeOnline = true;
           labMode = !!j.lab_mode;
-          csrfToken = j.csrf_token || "";
           authenticatedUser = j.authenticated ? (j.user_id || "") : "";
           document.getElementById("bridge-status").textContent = "BRIDGE: LIVE";
           document.getElementById("key-status").textContent = "KEY: " + (j.has_gemini_key ? "SERVER-SET" : "SERVER-UNSET");
@@ -746,7 +694,11 @@
         if (tick >= 16) {
           clearInterval(iv);
           titleEl.textContent = targetWord;
-          setTimeout(() => { introEl.classList.add("hide"); introDone = true; syncAuthUi(); }, 180);
+          setTimeout(() => {
+            introEl.classList.add("hide");
+            introDone = true;
+            syncAuthUi();
+          }, 180);
         }
       }, 45);
     })();
