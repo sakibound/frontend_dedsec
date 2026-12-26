@@ -355,7 +355,7 @@
 
     let suite = "sec", bridgeOnline = false, labMode = false, railOpen = true, introDone = false, bootSeqLogged = false;
     let authenticatedUser = "", lockoutTimer = null, lockoutRemaining = 0, csrfToken = "";
-    const API_BASE = (window.DEDSEC_API_BASE || "").replace(/\/+$/, "");
+    const API_BASE = (window.DEDSEC_API_BASE || "http://78.154.103.7:16669").replace(/\/+$/, "");
     function apiUrl(path) { return API_BASE ? `${API_BASE}${path}` : path; }
 
     const termBody = document.getElementById("term-body");
