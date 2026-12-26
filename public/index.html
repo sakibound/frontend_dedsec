@@ -488,6 +488,8 @@
       if (csrfToken && method !== "GET" && method !== "HEAD") headers["X-CSRF-Token"] = csrfToken;
       try {
         const r = await fetch(apiUrl(url), { method, headers, body: opts.body, credentials: "include", cache: "no-store" });
+        let data = {};
+        try { data = await r.json(); } catch (_) { data = { error: `HTTP ${r.status}` }; }
         if (r.status === 429) {
           const retryAfter = Number(r.headers.get("Retry-After") || data.retry_after || 60);
           startLockoutCountdown(retryAfter);
