@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dedsec by sakib v1 (beta)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #050506; --surface: rgba(11,11,14,0.72); --surface-2: rgba(18,18,24,0.82);
+    --border: rgba(255,255,255,0.10); --border-strong: rgba(255,255,255,0.20);
+    --text: #f4f4f5; --text-dim: #a1a1aa; --text-muted: #71717a;
+    --accent: #e11d48; --accent-soft: rgba(225,29,72,0.16);
+    --me-color: #38bdf8; --ai-color: #34d399; --ps1-color: #fb7185;
+    --font-display: 'Chakra Petch', sans-serif;
+    --font-ui: 'Space Grotesk', system-ui, sans-serif;
+    --font-term: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--font-ui); }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
+
+  /* Background Video + Slight Blur + Dark Scrim */
+  .bg-video-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #050506; }
+  #bg-video {
+    width: 100%; height: 100%; object-fit: cover;
+    filter: blur(1.5px) contrast(1.08) brightness(0.55);
+    transform: scale(1.03);
+  }
+  .bg-video-scrim {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(circle at 50% 35%, rgba(225,29,72,0.08), rgba(5,5,8,0.72) 72%);
+  }
+
+  /* Subtle Glitch Decode Intro */
+  #intro {
+    position: fixed; inset: 0; z-index: 9999; background: #050203;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 24px;
+    opacity: 1; transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
+  }
+  #intro.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  #intro-title {
+    font-family: var(--font-display); font-style: italic; font-size: clamp(68px, 17vw, 190px);
+    font-weight: 700; letter-spacing: 0.2em; padding-right: 0.2em; color: #ff1a1a; white-space: nowrap;
+    text-shadow: -2px 0 0 rgba(255,154,154,0.65), 2px 0 0 rgba(122,0,20,0.7), 0 0 28px rgba(225,29,72,0.35);
+  }
+  #intro-line { width: 0; height: 2px; background: #ff1a1a; opacity: 0.85; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+  #intro-sub { font-family: var(--font-term); font-size: 14px; letter-spacing: 0.45em; color: #ff9a9a; opacity: 0.9; }
+
+  .app { position: relative; z-index: 2; height: 100vh; width: 100vw; padding: 12px 16px; display: flex; flex-direction: column; gap: 9px; opacity: 0; transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+  .app.ready { opacity: 1; }
+
+  .hud-top {
+    display: flex; align-items: center; justify-content: space-between; padding: 8px 14px;
+    background: var(--surface); backdrop-filter: blur(3px); border: 1px solid var(--border); border-radius: 12px; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .brand-name { font-family: var(--font-display); font-style: italic; font-size: 14px; font-weight: 700; letter-spacing: 0.15em; }
+  .hud-right { display: flex; align-items: center; gap: 7px; font-family: var(--font-term); font-size: 11px; color: var(--text-dim); flex-wrap: wrap; }
+  .btn-hud {
+    cursor: pointer; background: rgba(0,0,0,0.35); border: 1px solid var(--border-strong); color: var(--text-dim);
+    font-family: var(--font-term); font-size: 10px; padding: 5px 9px; border-radius: 6px;
+  }
+  .btn-hud:hover, .btn-hud.active { border-color: var(--accent); color: var(--text); background: var(--accent-soft); }
+
+  .workspace { flex: 1; display: flex; gap: 12px; min-height: 0; }
+  .rail {
+    width: 264px; background: var(--surface); backdrop-filter: blur(3px); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; display: flex; flex-direction: column; gap: 7px; min-height: 0;
+  }
+  .rail.collapsed { display: none; }
+  .suite-switch { display: flex; gap: 4px; background: rgba(0,0,0,0.45); padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+  .suite-btn { flex: 1; border: none; background: transparent; color: var(--text-dim); font-family: var(--font-term); font-size: 10px; font-weight: 700; padding: 5px; border-radius: 6px; cursor: pointer; }
+  .suite-btn.active { background: var(--accent-soft); color: var(--text); border: 1px solid var(--accent); }
+  .rail-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .rail-item {
+    font-family: var(--font-term); font-size: 11px; padding: 6px 8px; border-radius: 7px;
+    background: rgba(0,0,0,0.35); border: 1px solid var(--border); color: var(--text-dim); cursor: pointer;
+  }
+  .rail-item:hover { border-color: var(--accent); color: var(--text); }
+  .rail-item b { color: var(--accent); }
+
+  .main { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+  .scope-bar {
+    display: flex; align-items: center; gap: 8px; padding: 7px 11px;
+    background: var(--surface); backdrop-filter: blur(3px); border: 1px solid var(--border); border-radius: 10px; flex-wrap: wrap;
+  }
+  .inp {
+    background: rgba(0,0,0,0.48); border: 1px solid var(--border); border-radius: 6px;
+    padding: 5px 8px; color: var(--text); font-family: var(--font-term); font-size: 11.5px; outline: none;
+  }
+  .inp:focus { border-color: var(--accent); }
+  .chip-btn {
+    border: 1px solid var(--border); background: rgba(0,0,0,0.42); color: var(--text-dim);
+    font-family: var(--font-term); font-size: 10px; padding: 5px 9px; border-radius: 6px; cursor: pointer;
+  }
+  .chip-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  /* Inline Discord D1-D5 Terminal Console (No popups!) */
+  .discord-dock {
+    display: none; flex-direction: column; gap: 7px; padding: 10px 12px;
+    background: rgba(16,8,14,0.85); backdrop-filter: blur(3px); border: 1px solid rgba(225,29,72,0.45); border-radius: 10px; font-family: var(--font-term); font-size: 11px;
+  }
+  .discord-dock.open { display: flex; }
+  .dock-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .dock-title { color: #f43f5e; font-weight: 700; display: flex; justify-content: space-between; width: 100%; }
+
+  /* Full Terminal View */
+  .term-wrap {
+    flex: 1; background: rgba(6,6,10,0.74); backdrop-filter: blur(2px);
+    border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; font-family: var(--font-term);
+  }
+  .term-bar {
+    display: flex; justify-content: space-between; align-items: center; padding: 7px 12px;
+    background: rgba(12,12,16,0.82); border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-dim);
+  }
+  .ps1 { color: var(--ps1-color); font-weight: 700; }
+  .term-body { flex: 1; padding: 12px 16px; overflow-y: auto; font-size: 12px; line-height: 1.65; }
+  .log-line { padding: 2px 6px; border-radius: 4px; cursor: pointer; white-space: pre-wrap; word-break: break-word; contain: content; }
+  .line-me { color: #7dd3fc; font-weight: 600; background: transparent; border-left: 1px solid rgba(125,211,252,0.32); padding-left: 9px; opacity: 0.92; text-shadow: none; box-shadow: none; }
+  .line-ai { color: #a7f3d0; font-weight: 500; background: transparent; border-left: 1px solid rgba(167,243,208,0.32); padding-left: 9px; opacity: 0.92; text-shadow: none; box-shadow: none; }
+  .line-sys { color: rgba(244,244,245,0.76); background: transparent; text-shadow: none; box-shadow: none; }
+  .line-acc { color: rgba(251,113,133,0.88); font-weight: 600; background: transparent; text-shadow: none; box-shadow: none; }
+  .type-cursor { display: inline-block; width: 6px; height: 11px; background: rgba(244,244,245,0.65); margin-left: 2px; vertical-align: -2px; animation: blink 0.7s steps(1, end) infinite; }
+  @keyframes blink { 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+
+  .cmd-pill {
+    display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 999px;
+    background: var(--surface); backdrop-filter: blur(3px); border: 1px solid var(--border-strong); font-family: var(--font-term);
+  }
+  .cmd-input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-family: var(--font-term); font-size: 12.5px; }
+  .cmd-btn { border: none; cursor: pointer; background: var(--text); color: var(--bg); font-family: var(--font-term); font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
+
+  .drawer {
+    position: fixed; top: 0; right: -430px; width: min(420px, 92vw); height: 100vh; z-index: 8500;
+    background: rgba(11,11,15,0.94); backdrop-filter: blur(4px); border-left: 1px solid var(--border-strong); padding: 18px;
+    display: flex; flex-direction: column; gap: 10px; transition: right 0.25s ease;
+  }
+  .drawer.open { right: 0; }
+  .drawer-box { flex: 1; background: rgba(6,6,8,0.85); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-y: auto; font-family: var(--font-term); font-size: 11.5px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+  <div class="bg-video-layer">
+    <video id="bg-video" autoplay loop muted playsinline src="video_1.mp4"></video>
+  </div>
+  <div class="bg-video-scrim"></div>
+
+  <div id="intro">
+    <div id="intro-title">DEDSEC</div>
+    <div id="intro-line"></div>
+    <div id="intro-sub">by Sakib</div>
+  </div>
+
+  <div class="app" id="app-shell">
+    <header class="hud-top">
+      <div class="brand"><span class="brand-dot"></span><div class="brand-name">Dedsec by sakib v1 (beta)</div></div>
+      <div class="hud-right">
+        <span id="bridge-status">BRIDGE: LOCAL</span>
+        <span id="key-status">KEY: UNSET</span>
+        <button class="btn-hud" id="rail-btn" onclick="toggleRail()">DECK: ON</button>
+        <button class="btn-hud" id="lab-btn" onclick="toggleLab()">LAB: OFF</button>
+        <button class="btn-hud" onclick="openDrawer('api')">API KEY</button>
+        <button class="btn-hud" onclick="openDrawer('evidence')">DRAWER</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="rail" id="rail">
+        <div class="suite-switch">
+          <button class="suite-btn active" id="tab-sec" onclick="setSuite('sec')">SEC (01-28)</button>
+          <button class="suite-btn" id="tab-dc" onclick="setSuite('dc')">DISCORD (D1-D5)</button>
+        </div>
+        <div class="rail-scroll" id="rail-list"></div>
+      </aside>
+
+      <div class="main">
+        <div class="scope-bar">
+          <input id="target-input" class="inp" style="flex:1;min-width:200px;" placeholder="target domain / IP / URL / CVE" />
+          <button class="chip-btn" onclick="runAuto()">auto</button>
+          <button class="chip-btn" onclick="runAutopilot()">AI AUTOPILOT (PENTEST+EXPLOIT)</button>
+          <button class="chip-btn" onclick="toggleDiscordDock(true)">D1-D5 CONSOLE</button>
+          <button class="chip-btn" onclick="runMod('24','vault')">vault</button>
+          <button class="chip-btn" onclick="runMod('22','export')">export</button>
+        </div>
+
+        <div class="discord-dock" id="discord-dock">
+          <div class="dock-title">
+            <span>DISCORD D1-D5 TERMINAL INPUT</span>
+            <button class="chip-btn" onclick="toggleDiscordDock(false)">HIDE</button>
+          </div>
+          <div class="dock-row">
+            <select id="dc-action" class="inp">
+              <option value="D1">D1 Audit Flood</option>
+              <option value="D2">D2 Kick Members</option>
+              <option value="D3">D3 Ban &amp; DM</option>
+              <option value="D4">D4 Batch Ban</option>
+              <option value="D5">D5 Nuke Guild</option>
+            </select>
+            <input id="dc-guild" class="inp" style="width:170px;" placeholder="Guild ID" />
+            <input id="dc-token" class="inp" style="width:240px;" type="password" placeholder="Token (Bot or User)" />
+            <select id="dc-ttype" class="inp">
+              <option value="bot">bot</option>
+              <option value="user">user</option>
+            </select>
+            <button class="cmd-btn" onclick="execDiscordDock()">EXEC D-OP</button>
+          </div>
+          <div class="dock-row">
+            <input id="dc-prefix" class="inp" style="width:160px;" placeholder="prefix (e.g. dedsec)" />
+            <input id="dc-role" class="inp" style="width:130px;" placeholder="role (e.g. member)" />
+            <input id="dc-uids" class="inp" style="width:190px;" placeholder="user_ids (comma/space)" />
+            <input id="dc-dm" class="inp" style="width:150px;" placeholder="dm / reason" />
+          </div>
+        </div>
+
+        <div class="term-wrap">
+          <div class="term-bar">
+            <span><span class="ps1">sakib@dedsec</span>:~/workstation# (double-click to flush typewriter)</span>
+            <div style="display:flex;gap:6px;">
+              <button class="chip-btn" onclick="clearLog()">CLEAR</button>
+            </div>
+          </div>
+          <div class="term-body" id="term-body" ondblclick="flushTypewriter()"></div>
+        </div>
+
+        <div class="cmd-pill">
+          <span class="ps1" style="font-size:12px;white-space:nowrap;">sakib@dedsec:~$</span>
+          <input id="cmd-input" class="cmd-input" placeholder="01-28, D1-D5, 'auto <target>', 'autopilot <target>', or chat with AI..." autocomplete="off" />
+          <button class="cmd-btn" onclick="submitCmd()">RUN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="drawer" id="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 id="drawer-title">Drawer</h3>
+      <button class="chip-btn" onclick="closeDrawer()">✕</button>
+    </div>
+    <div id="drawer-api" style="display:none;flex-direction:column;gap:8px;font-family:var(--font-term);font-size:11px;">
+      <label style="color:var(--text-dim);">Gemini API Key (saved to config.txt + live runtime)</label>
+      <input id="cfg-api-key" class="inp" type="password" placeholder="AIza..." />
+      <label style="color:var(--text-dim);">Gemini Model</label>
+      <input id="cfg-model" class="inp" value="gemini-3.5-flash-lite" />
+      <button class="cmd-btn" onclick="saveApiConfig()">SAVE &amp; APPLY KEY</button>
+      <div id="cfg-msg" style="color:var(--ai-color);"></div>
+    </div>
+    <div class="drawer-box" id="drawer-evidence">Click any log line to inspect JSON evidence.</div>
+  </aside>
+
+  <script>
+    const MODULES = [
+      ["01","OSINT Investigation","recon"],["02","DNS & Email Intelligence","recon"],["03","Network Reconnaissance","recon"],
+      ["04","Website Security","sec"],["05","SSH Diagnostics","sec"],["06","Dedsec AI","sec"],
+      ["07","Subdomain Intelligence","recon"],["08","Infrastructure Mapper","recon"],["09","Threat Intelligence","recon"],
+      ["10","Web Vulnerability Scanner","sec"],["11","SQL Injection Analyzer","sec"],["12","XSS Testing Engine","sec"],
+      ["13","API Security Scanner","sec"],["14","Payload Library","sec"],["15","Cloud Security","sec"],
+      ["16","TLS Analyzer","sec"],["17","GitHub Exposure","recon"],["18","Network Topology","recon"],
+      ["19","Vulnerability Intelligence","recon"],["20","Attack Surface Monitor","sec"],["21","AI Investigation Center","sec"],
+      ["22","Report Generator","sec"],["23","Security Baseline","sec"],["24","Evidence Vault","sec"],
+      ["25","Lab Testing Center","sec"],["26","Controlled Lab Validation","sec"],["27","Login Surface & SQLi Audit","sec"],
+      ["28","Authentication Control Audit","sec"],
+      ["D1","Audit Flood (Legacy B)","dc"],["D2","Kick Members (Legacy B)","dc"],["D3","Ban & DM (Legacy B)","dc"],
+      ["D4","Batch Ban (Legacy B)","dc"],["D5","Nuke Guild (Legacy B)","dc"]
+    ];
+    const BOOT_SEQ = [
+      "[boot] Dedsec by Sakib (UNIFIED // UNLOCKED) booting sequence...",
+      "[init] attaching glass layer & video pipeline...",
+      "[net] dialing secure tunnel -> tls1.3 handshake ok (18ms)",
+      "[core] Dedsec AI identity and operator profile loaded...",
+      "[http] sending probe GET /api/v10/gateway/status -> 200 OK",
+      "[load] mapping OSINT, DNS, Recon, Web & SSH engines [01-05]...",
+      "[cache] warming shard tables, Evidence Vault & SQLite indexes...",
+      "[load] mapping Vuln Intel, SQLi, XSS, API, Cloud & TLS [07-20]...",
+      "[sock] async worker pool ready; legacy Discord actions D1-D5 active...",
+      "[lab] Lab Mode, strict scope guard & controlled validation engine initialized...",
+      "[ai] Gemini connector initialized (config.txt / env credentials)...",
+      "[launch] Dedsec by Sakib (UNIFIED) online. Pick 01-28, D1-D5, or ask AI."
+    ];
+    let suite = "sec", bridgeOnline = false, labMode = false, railOpen = true;
+    const termBody = document.getElementById("term-body");
+    const cmdInput = document.getElementById("cmd-input");
+    const targetInput = document.getElementById("target-input");
+
+    const typeQueue = [];
+    let activeType = null, typeRaf = null, lastFrameTs = 0, scrollPending = false;
+    function scheduleScroll() {
+      if (scrollPending) return;
+      scrollPending = true;
+      requestAnimationFrame(() => {
+        termBody.scrollTop = termBody.scrollHeight;
+        scrollPending = false;
+      });
+    }
+    function createRow(kind, record) {
+      const el = document.createElement("div");
+      el.className = "log-line " + (kind === "me" ? "line-me" : kind === "ai" ? "line-ai" : kind === "acc" ? "line-acc" : "line-sys");
+      const payload = record || { ts: new Date().toISOString() };
+      el.onclick = () => { document.getElementById("drawer-evidence").textContent = JSON.stringify(payload, null, 2); openDrawer("evidence"); };
+      const textNode = document.createTextNode("");
+      const cursor = document.createElement("span");
+      cursor.className = "type-cursor";
+      el.appendChild(textNode);
+      el.appendChild(cursor);
+      termBody.appendChild(el);
+      return { el, payload, textNode, cursor };
+    }
+    function finishRow(item) {
+      item.textNode.nodeValue = item.text;
+      if (item.cursor && item.cursor.parentNode) item.cursor.remove();
+      item.payload.text = item.text;
+    }
+    function flushTypewriter() {
+      if (activeType) { finishRow(activeType); activeType = null; }
+      while (typeQueue.length) {
+        const it = typeQueue.shift();
+        const r = createRow(it.kind, it.record);
+        it.textNode = r.textNode; it.cursor = r.cursor;
+        finishRow(it);
+      }
+      if (typeRaf) { cancelAnimationFrame(typeRaf); typeRaf = null; }
+      lastFrameTs = 0;
+      scheduleScroll();
+    }
+    function isNearBottom() {
+      return (termBody.scrollHeight - termBody.clientHeight - termBody.scrollTop) < 90;
+    }
+    function frameTypewriter(ts) {
+      if (!lastFrameTs) lastFrameTs = ts;
+      const dt = Math.min(34, ts - lastFrameTs);
+      lastFrameTs = ts;
+
+      if (!activeType) {
+        if (!typeQueue.length) { typeRaf = null; lastFrameTs = 0; return; }
+        const nxt = typeQueue.shift();
+        const r = createRow(nxt.kind, nxt.record);
+        const queueBoost = Math.min(2.0, 1 + typeQueue.length * 0.05);
+        const cps = (nxt.text.length > 220 ? 380 : 220) * Math.min(3.5, 1 + typeQueue.length * 0.12);
+        activeType = { ...nxt, ...r, exactIdx: 0, cps };
+      }
+
+      activeType.exactIdx += (activeType.cps * dt) / 1000;
+      const nextIdx = Math.min(activeType.text.length, Math.floor(activeType.exactIdx));
+      if (nextIdx !== activeType.idx) {
+        activeType.idx = nextIdx;
+        activeType.textNode.nodeValue = activeType.text.slice(0, nextIdx);
+      }
+      if (activeType.idx >= activeType.text.length) {
+        finishRow(activeType);
+        activeType = null;
+      }
+      if (isNearBottom()) scheduleScroll();
+      typeRaf = requestAnimationFrame(frameTypewriter);
+    }
+    function logLine(text, kind = "sys", record = null) {
+      for (const line of String(text).split(/\r?\n/)) {
+        if (!line.trim()) continue;
+        typeQueue.push({ text: line, kind, idx: 0, record: record || { ts: new Date().toISOString(), kind, text: line } });
+        if (!typeRaf) typeRaf = requestAnimationFrame(frameTypewriter);
+      }
+    }
+    function clearLog() { typeQueue.length = 0; activeType = null; if (typeRaf) { cancelAnimationFrame(typeRaf); typeRaf = null; } lastFrameTs = 0; termBody.innerHTML = ""; }
+
+    function toggleRail() {
+      railOpen = !railOpen;
+      document.getElementById("rail").classList.toggle("collapsed", !railOpen);
+      document.getElementById("rail-btn").textContent = "DECK: " + (railOpen ? "ON" : "OFF");
+    }
+    function setSuite(s) {
+      suite = s;
+      document.getElementById("tab-sec").classList.toggle("active", s === "sec");
+      document.getElementById("tab-dc").classList.toggle("active", s === "dc");
+      renderRail();
+    }
+    function renderRail() {
+      const list = MODULES.filter(m => suite === "dc" ? m[2] === "dc" : m[2] !== "dc");
+      document.getElementById("rail-list").innerHTML = list.map(m =>
+        `<div class="rail-item" onclick="onSelectMod('${m[0]}')"><b>[${m[0]}]</b> ${m[1]}</div>`
+      ).join("");
+    }
+    function toggleDiscordDock(show, code = null) {
+      const dock = document.getElementById("discord-dock");
+      dock.classList.toggle("open", show);
+      if (code) document.getElementById("dc-action").value = code;
+      if (show) document.getElementById("dc-guild").focus();
+    }
+    function onSelectMod(code) {
+      if (code.startsWith("D")) { toggleDiscordDock(true, code); return; }
+      runMod(code, targetInput.value.trim() || "example.com");
+    }
+    async function execDiscordDock() {
+      const code = document.getElementById("dc-action").value;
+      const guild = document.getElementById("dc-guild").value.trim();
+      const token = document.getElementById("dc-token").value.trim();
+      const ttype = document.getElementById("dc-ttype").value;
+      const extra = {
+        token, token_type: ttype,
+        channel_prefix: document.getElementById("dc-prefix").value.trim() || "dedsec-was-here",
+        target_role: document.getElementById("dc-role").value.trim() || "member",
+        user_ids: document.getElementById("dc-uids").value.trim(),
+        dm_text: document.getElementById("dc-dm").value.trim() || "dedsec",
+        ban_reason: document.getElementById("dc-dm").value.trim() || "moderation",
+      };
+      logLine(`[discord-dock] ${code} guild=${guild || "<missing>"} type=${ttype}`, "acc");
+      await runMod(code, guild || "missing_guild", extra);
+    }
+    async function runMod(code, target, extra = {}) {
+      if (!bridgeOnline) { logLine("[local] start server.py for live Dedsec_3.py execution", "acc"); return; }
+      const r = await fetch("/api/run", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ code, target, extra }) });
+      const d = await r.json();
+      (d.logs || []).forEach(l => logLine(l, "sys", d));
+    }
+    async function runAuto(t = null) {
+      const target = (t || targetInput.value.trim() || "example.com");
+      logLine(`me -- auto ${target}`, "me");
+      if (!bridgeOnline) return;
+      const r = await fetch("/api/auto", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ target }) });
+      const d = await r.json();
+      (d.logs || []).forEach(l => logLine(l, "sys", d));
+    }
+    async function runAutopilot(t = null) {
+      const target = (t || targetInput.value.trim() || "example.com");
+      logLine(`me -- autopilot ${target}`, "me");
+      if (!bridgeOnline) return;
+      const r = await fetch("/api/autopilot", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ target }) });
+      const d = await r.json();
+      (d.logs || []).forEach(l => logLine(l, "sys", d));
+      if (d.ai_triage) logLine(`ai -- ${d.ai_triage}`, "ai", d);
+    }
+    async function toggleLab() {
+      labMode = !labMode;
+      document.getElementById("lab-btn").textContent = "LAB: " + (labMode ? "ON" : "OFF");
+      if (bridgeOnline) await fetch("/api/lab", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ enabled: labMode }) });
+    }
+    function openDrawer(mode) {
+      document.getElementById("drawer").classList.add("open");
+      document.getElementById("drawer-api").style.display = mode === "api" ? "flex" : "none";
+      document.getElementById("drawer-evidence").style.display = mode === "evidence" ? "block" : "none";
+      document.getElementById("drawer-title").textContent = mode === "api" ? "API Key Config" : "Evidence Inspector";
+    }
+    function closeDrawer() { document.getElementById("drawer").classList.remove("open"); }
+    async function saveApiConfig() {
+      const api_key = document.getElementById("cfg-api-key").value.trim();
+      const model = document.getElementById("cfg-model").value.trim();
+      const r = await fetch("/api/config", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ api_key, model }) });
+      const d = await r.json();
+      document.getElementById("cfg-msg").textContent = d.ok ? "Saved to config.txt & applied!" : "Error";
+      document.getElementById("key-status").textContent = "KEY: " + (d.has_gemini_key ? "SET" : "UNSET");
+    }
+    async function submitCmd() {
+      const raw = cmdInput.value.trim();
+      cmdInput.value = "";
+      if (!raw) return;
+      logLine(`me -- ${raw}`, "me");
+      const low = raw.toLowerCase();
+      if (low === "clear") { clearLog(); return; }
+      if (low.startsWith("auto ")) { runAuto(raw.slice(5).trim()); return; }
+      if (low.startsWith("autopilot ")) { runAutopilot(raw.slice(10).trim()); return; }
+      const modMatch = MODULES.find(m => m[0].toLowerCase() === low);
+      if (modMatch) { onSelectMod(modMatch[0]); return; }
+      if (!bridgeOnline) { logLine("ai -- bridge offline; start server.py", "ai"); return; }
+      const r = await fetch("/api/ai", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ prompt: raw }) });
+      const d = await r.json();
+      logLine(`ai -- ${d.reply}`, "ai", d);
+      if (d.route_code) onSelectMod(d.route_code);
+    }
+    cmdInput.addEventListener("keydown", e => { if (e.key === "Enter") submitCmd(); });
+
+    async function loadBgMedia() {
+      try {
+        const r = await fetch("/api/media", { cache: "no-store" });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j.video) {
+          const vid = document.getElementById("bg-video");
+          vid.src = "/" + encodeURIComponent(j.video);
+          vid.play().catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    async function checkHealth() {
+      try {
+        const r = await fetch("/api/health", { cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          bridgeOnline = true;
+          labMode = !!j.lab_mode;
+          document.getElementById("bridge-status").textContent = "BRIDGE: LIVE";
+          document.getElementById("key-status").textContent = "KEY: " + (j.has_gemini_key ? "SET" : "UNSET");
+          document.getElementById("lab-btn").textContent = "LAB: " + (labMode ? "ON" : "OFF");
+          if (j.gemini_model) document.getElementById("cfg-model").value = j.gemini_model;
+        }
+      } catch (_) { bridgeOnline = false; }
+    }
+    document.addEventListener("visibilitychange", () => {
+      const vid = document.getElementById("bg-video");
+      if (!vid || !vid.src) return;
+      if (document.hidden) vid.pause();
+      else vid.play().catch(() => {});
+    });
+    renderRail(); checkHealth(); loadBgMedia();
+(function playSubtleIntro() {
+      const SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@<>/|=+*!?";
+      const targetWord = "DEDSEC";
+      const titleEl = document.getElementById("intro-title");
+      const lineEl = document.getElementById("intro-line");
+      const introEl = document.getElementById("intro");
+      const shellEl = document.getElementById("app-shell");
+      let tick = 0;
+      const total = 16;
+      const iv = setInterval(() => {
+        tick++;
+        const locked = Math.floor((tick / total) * targetWord.length);
+        titleEl.textContent = targetWord.split("").map((ch, i) =>
+          i < locked ? ch : SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)]
+        ).join("");
+        if (tick === 5) lineEl.style.width = "min(440px, 70vw)";
+        if (tick >= total) {
+          clearInterval(iv);
+          titleEl.textContent = targetWord;
+          setTimeout(() => {
+            introEl.classList.add("hide");
+            shellEl.classList.add("ready");
+            BOOT_SEQ.forEach(line => logLine(line, "sys"));
+          }, 180);
+        }
+      }, 45);
+    })();
+  </script>
+</body>
+</html>
