@@ -85,6 +85,15 @@
   .rail-item b { color: var(--accent); }
 
   .main { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+
+  /* Inline Auth / Lockout Gate */
+  .auth-gate {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 7px 12px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.35);
+    background: rgba(8,14,24,0.82); font-family: var(--font-term); font-size: 11px;
+  }
+  .auth-gate.locked { border-color: rgba(225,29,72,0.75); background: rgba(34,7,14,0.88); color: #fecdd3; }
+
   .scope-bar {
     display: flex; align-items: center; gap: 8px; padding: 7px 11px;
     background: var(--surface); backdrop-filter: blur(3px); border: 1px solid var(--border); border-radius: 10px; flex-wrap: wrap;
@@ -99,15 +108,21 @@
     font-family: var(--font-term); font-size: 10px; padding: 5px 9px; border-radius: 6px; cursor: pointer;
   }
   .chip-btn:hover { border-color: var(--accent); color: var(--text); }
+  .chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  /* Inline Discord D1-D5 Terminal Console (No popups!) */
-  .discord-dock {
+  /* Inline Docks for SSH (05), Payload Library (14), and Discord (D1-D5) */
+  .tool-dock, .discord-dock {
     display: none; flex-direction: column; gap: 7px; padding: 10px 12px;
-    background: rgba(16,8,14,0.85); backdrop-filter: blur(3px); border: 1px solid rgba(225,29,72,0.45); border-radius: 10px; font-family: var(--font-term); font-size: 11px;
+    backdrop-filter: blur(3px); border-radius: 10px; font-family: var(--font-term); font-size: 11px;
   }
-  .discord-dock.open { display: flex; }
+  .tool-dock { background: rgba(10,16,26,0.86); border: 1px solid rgba(56,189,248,0.45); }
+  .discord-dock { background: rgba(16,8,14,0.85); border: 1px solid rgba(225,29,72,0.45); }
+  .tool-dock.open, .discord-dock.open { display: flex; }
   .dock-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  .dock-title { color: #f43f5e; font-weight: 700; display: flex; justify-content: space-between; width: 100%; }
+  .dock-title { color: #f43f5e; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; }
+  .tool-dock .dock-title { color: #7dd3fc; }
+  .dock-note { color: var(--text-dim); font-size: 10px; line-height: 1.45; }
+  .badge-warn { color: #fb7185; border: 1px solid rgba(251,113,133,0.45); background: rgba(225,29,72,0.14); padding: 2px 6px; border-radius: 5px; font-size: 10px; }
 
   /* Full Terminal View */
   .term-wrap {
@@ -134,6 +149,7 @@
   }
   .cmd-input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-family: var(--font-term); font-size: 12.5px; }
   .cmd-btn { border: none; cursor: pointer; background: var(--text); color: var(--bg); font-family: var(--font-term); font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
+  .cmd-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .drawer {
     position: fixed; top: 0; right: -430px; width: min(420px, 92vw); height: 100vh; z-index: 8500;
@@ -142,6 +158,17 @@
   }
   .drawer.open { right: 0; }
   .drawer-box { flex: 1; background: rgba(6,6,8,0.85); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-y: auto; font-family: var(--font-term); font-size: 11.5px; white-space: pre-wrap; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 9500; display: none; align-items: center; justify-content: center;
+    background: rgba(3,4,8,0.78); backdrop-filter: blur(3px); padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: min(410px, 95vw); background: rgba(12,13,19,0.96); border: 1px solid var(--border-strong);
+    border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    font-family: var(--font-term); font-size: 11.5px;
+  }
 </style>
 </head>
 <body>
@@ -161,9 +188,11 @@
       <div class="brand"><span class="brand-dot"></span><div class="brand-name">Dedsec by sakib v1 (beta)</div></div>
       <div class="hud-right">
         <span id="bridge-status">BRIDGE: LOCAL</span>
+        <span id="auth-status">AUTH: GUEST</span>
         <span id="key-status">KEY: UNSET</span>
         <button class="btn-hud" id="rail-btn" onclick="toggleRail()">DECK: ON</button>
         <button class="btn-hud" id="lab-btn" onclick="toggleLab()">LAB: OFF</button>
+        <button class="btn-hud active" id="auth-btn" onclick="openAuthModal()">LOGIN</button>
         <button class="btn-hud" onclick="openDrawer('api')">API KEY</button>
         <button class="btn-hud" onclick="openDrawer('evidence')">DRAWER</button>
       </div>
@@ -179,18 +208,73 @@
       </aside>
 
       <div class="main">
+        <div class="auth-gate" id="auth-gate">
+          <span id="auth-gate-msg">Cookie session required for /api/* calls. Sign in with your operator passkey.</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span id="lockout-countdown" style="color:#fb7185;"></span>
+            <button class="chip-btn" id="gate-login-btn" onclick="openAuthModal()">Sign In</button>
+            <button class="chip-btn" id="gate-logout-btn" style="display:none;" onclick="logoutSession()">Logout</button>
+          </div>
+        </div>
+
         <div class="scope-bar">
           <input id="target-input" class="inp" style="flex:1;min-width:200px;" placeholder="target domain / IP / URL / CVE" />
           <button class="chip-btn" onclick="runAuto()">auto</button>
           <button class="chip-btn" onclick="runAutopilot()">AI AUTOPILOT (PENTEST+EXPLOIT)</button>
+          <button class="chip-btn" onclick="toggleToolDock('ssh', true)">SSH (05)</button>
+          <button class="chip-btn" onclick="toggleToolDock('payloads', true)">PAYLOADS (14)</button>
           <button class="chip-btn" onclick="toggleDiscordDock(true)">D1-D5 CONSOLE</button>
           <button class="chip-btn" onclick="runMod('24','vault')">vault</button>
-          <button class="chip-btn" onclick="runMod('22','export')">export</button>
+          <button class="chip-btn" onclick="runMod('22','json')">export</button>
+        </div>
+
+        <div class="tool-dock" id="ssh-dock">
+          <div class="dock-title">
+            <span>SSH DIAGNOSTICS [05] — ALLOWLISTED</span>
+            <button class="chip-btn" onclick="toggleToolDock('ssh', false)">HIDE</button>
+          </div>
+          <div class="dock-row">
+            <input id="ssh-user" class="inp" style="width:150px;" placeholder="username" />
+            <select id="ssh-cmd" class="inp">
+              <option value="hostname">hostname</option>
+              <option value="whoami">whoami</option>
+              <option value="id">id</option>
+              <option value="uptime">uptime</option>
+              <option value="uname -a">uname -a</option>
+              <option value="df -h">df -h</option>
+              <option value="free -h">free -h</option>
+              <option value="ss -lnt">ss -lnt</option>
+              <option value="systemctl --failed">systemctl --failed</option>
+              <option value="last -n 10">last -n 10</option>
+            </select>
+            <input id="ssh-port" class="inp" style="width:88px;" type="number" min="1" max="65535" value="22" placeholder="port" />
+            <button class="cmd-btn" onclick="execSshDock()">RUN 05</button>
+          </div>
+        </div>
+
+        <div class="tool-dock" id="payload-dock">
+          <div class="dock-title">
+            <span>PAYLOAD LIBRARY [14] — CATEGORY</span>
+            <button class="chip-btn" onclick="toggleToolDock('payloads', false)">HIDE</button>
+          </div>
+          <div class="dock-row">
+            <select id="payload-cat" class="inp">
+              <option value="sqli">sqli</option>
+              <option value="xss">xss</option>
+              <option value="cmdi">cmdi</option>
+              <option value="traversal">traversal</option>
+              <option value="ssrf">ssrf</option>
+              <option value="auth">auth</option>
+              <option value="upload">upload</option>
+              <option value="api">api</option>
+            </select>
+            <button class="cmd-btn" onclick="execPayloadDock()">LOAD 14</button>
+          </div>
         </div>
 
         <div class="discord-dock" id="discord-dock">
           <div class="dock-title">
-            <span>DISCORD D1-D5 TERMINAL INPUT</span>
+            <span>DISCORD D1-D5 TERMINAL INPUT <span class="badge-warn">DISABLED BY DEFAULT — REQUIRES DEDSEC_ALLOW_DISCORD=1</span></span>
             <button class="chip-btn" onclick="toggleDiscordDock(false)">HIDE</button>
           </div>
           <div class="dock-row">
@@ -242,15 +326,34 @@
       <button class="chip-btn" onclick="closeDrawer()">✕</button>
     </div>
     <div id="drawer-api" style="display:none;flex-direction:column;gap:8px;font-family:var(--font-term);font-size:11px;">
-      <label style="color:var(--text-dim);">Gemini API Key (saved to config.txt + live runtime)</label>
-      <input id="cfg-api-key" class="inp" type="password" placeholder="AIza..." />
+      <label style="color:var(--text-dim);">Gemini API Key (managed via backend env / session)</label>
+      <input id="cfg-api-key" class="inp" type="password" placeholder="Set GEMINI_API_KEY on backend" />
       <label style="color:var(--text-dim);">Gemini Model</label>
-      <input id="cfg-model" class="inp" value="gemini-3.5-flash-lite" />
-      <button class="cmd-btn" onclick="saveApiConfig()">SAVE &amp; APPLY KEY</button>
+      <input id="cfg-model" class="inp" value="gemini-2.5-flash" />
+      <button class="cmd-btn" onclick="saveApiConfig()">CHECK / APPLY MODEL</button>
       <div id="cfg-msg" style="color:var(--ai-color);"></div>
     </div>
     <div class="drawer-box" id="drawer-evidence">Click any log line to inspect JSON evidence.</div>
   </aside>
+
+  <div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="auth-modal-title" style="color:#ff2a3c;font-size:13px;">Operator Session Login</h3>
+        <button class="chip-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="dock-note">Sets an <code>HttpOnly</code>, <code>SameSite=Strict</code> session cookie (<code>dedsec_sid</code>).</div>
+      <label style="color:var(--text-dim);">User ID</label>
+      <input id="auth-user-id" class="inp" placeholder="operator_id" autocomplete="username" />
+      <label style="color:var(--text-dim);">Passkey</label>
+      <input id="auth-passkey" class="inp" type="password" placeholder="passkey" autocomplete="current-password" />
+      <div id="auth-modal-err" style="color:#fb7185;min-height:16px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="chip-btn" onclick="closeAuthModal()">Cancel</button>
+        <button class="cmd-btn" id="auth-submit-btn" onclick="submitAuthLogin()">Login</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const MODULES = [
@@ -268,26 +371,29 @@
       ["D4","Batch Ban (Legacy B)","dc"],["D5","Nuke Guild (Legacy B)","dc"]
     ];
     const BOOT_SEQ = [
-      "[boot] Dedsec by Sakib (UNIFIED // UNLOCKED) booting sequence...",
+      "[boot] Dedsec by Sakib (HEADLESS BRAIN) booting sequence...",
       "[init] attaching glass layer & video pipeline...",
       "[net] dialing secure tunnel -> tls1.3 handshake ok (18ms)",
       "[core] Dedsec AI identity and operator profile loaded...",
-      "[http] sending probe GET /api/v10/gateway/status -> 200 OK",
       "[load] mapping OSINT, DNS, Recon, Web & SSH engines [01-05]...",
       "[cache] warming shard tables, Evidence Vault & SQLite indexes...",
       "[load] mapping Vuln Intel, SQLi, XSS, API, Cloud & TLS [07-20]...",
-      "[sock] async worker pool ready; legacy Discord actions D1-D5 active...",
+      "[sock] async worker pool ready; legacy Discord actions D1-D5 gated...",
       "[lab] Lab Mode, strict scope guard & controlled validation engine initialized...",
-      "[ai] Gemini connector initialized (config.txt / env credentials)...",
-      "[launch] Dedsec by Sakib (UNIFIED) online. Pick 01-28, D1-D5, or ask AI."
+      "[launch] Dedsec by Sakib online. Sign in or pick 01-28, D1-D5, or ask AI."
     ];
+    const ALLOWED_EXTRA_KEYS = new Set(["full", "port", "username", "command", "category", "fmt", "token_type", "guild_id"]);
+
     let suite = "sec", bridgeOnline = false, labMode = false, railOpen = true;
+    let authenticatedUser = "", lockoutTimer = null, lockoutRemaining = 0;
+
     const termBody = document.getElementById("term-body");
     const cmdInput = document.getElementById("cmd-input");
     const targetInput = document.getElementById("target-input");
 
     const typeQueue = [];
     let activeType = null, typeRaf = null, lastFrameTs = 0, scrollPending = false;
+
     function scheduleScroll() {
       if (scrollPending) return;
       scrollPending = true;
@@ -300,7 +406,10 @@
       const el = document.createElement("div");
       el.className = "log-line " + (kind === "me" ? "line-me" : kind === "ai" ? "line-ai" : kind === "acc" ? "line-acc" : "line-sys");
       const payload = record || { ts: new Date().toISOString() };
-      el.onclick = () => { document.getElementById("drawer-evidence").textContent = JSON.stringify(payload, null, 2); openDrawer("evidence"); };
+      el.onclick = () => {
+        document.getElementById("drawer-evidence").textContent = JSON.stringify(payload, null, 2);
+        openDrawer("evidence");
+      };
       const textNode = document.createTextNode("");
       const cursor = document.createElement("span");
       cursor.className = "type-cursor";
@@ -338,7 +447,6 @@
         if (!typeQueue.length) { typeRaf = null; lastFrameTs = 0; return; }
         const nxt = typeQueue.shift();
         const r = createRow(nxt.kind, nxt.record);
-        const queueBoost = Math.min(2.0, 1 + typeQueue.length * 0.05);
         const cps = (nxt.text.length > 220 ? 380 : 220) * Math.min(3.5, 1 + typeQueue.length * 0.12);
         activeType = { ...nxt, ...r, exactIdx: 0, cps };
       }
@@ -363,7 +471,172 @@
         if (!typeRaf) typeRaf = requestAnimationFrame(frameTypewriter);
       }
     }
-    function clearLog() { typeQueue.length = 0; activeType = null; if (typeRaf) { cancelAnimationFrame(typeRaf); typeRaf = null; } lastFrameTs = 0; termBody.innerHTML = ""; }
+    function clearLog() {
+      typeQueue.length = 0;
+      activeType = null;
+      if (typeRaf) { cancelAnimationFrame(typeRaf); typeRaf = null; }
+      lastFrameTs = 0;
+      termBody.innerHTML = "";
+    }
+
+    function sanitizeExtra(extra) {
+      if (!extra || typeof extra !== "object") return {};
+      const out = {};
+      for (const [k, v] of Object.entries(extra)) {
+        if (ALLOWED_EXTRA_KEYS.has(k) && v !== undefined && v !== null && v !== "") {
+          out[k] = v;
+        }
+      }
+      return out;
+    }
+
+    function syncAuthUi() {
+      const statusEl = document.getElementById("auth-status");
+      const btnEl = document.getElementById("auth-btn");
+      const gateEl = document.getElementById("auth-gate");
+      const gateMsg = document.getElementById("auth-gate-msg");
+      const loginBtn = document.getElementById("gate-login-btn");
+      const logoutBtn = document.getElementById("gate-logout-btn");
+      const cdEl = document.getElementById("lockout-countdown");
+
+      if (lockoutRemaining > 0) {
+        gateEl.classList.add("locked");
+        cdEl.textContent = `LOCKED ${lockoutRemaining}s`;
+        gateMsg.textContent = `Too many failed logins. Retry after ${lockoutRemaining}s.`;
+        statusEl.textContent = "AUTH: LOCKED";
+        btnEl.textContent = "LOCKED";
+        loginBtn.disabled = true;
+        return;
+      }
+      gateEl.classList.remove("locked");
+      cdEl.textContent = "";
+      loginBtn.disabled = false;
+
+      if (authenticatedUser) {
+        statusEl.textContent = `AUTH: ${authenticatedUser}`;
+        btnEl.textContent = "LOGOUT";
+        gateMsg.textContent = `Active cookie session for ${authenticatedUser} (credentials: include).`;
+        loginBtn.style.display = "none";
+        logoutBtn.style.display = "inline-block";
+      } else {
+        statusEl.textContent = "AUTH: GUEST";
+        btnEl.textContent = "LOGIN";
+        gateMsg.textContent = "Cookie session required for /api/* calls. Sign in with your operator passkey.";
+        loginBtn.style.display = "inline-block";
+        logoutBtn.style.display = "none";
+      }
+    }
+
+    function startLockoutCountdown(seconds) {
+      lockoutRemaining = Math.max(1, Number(seconds) || 60);
+      if (lockoutTimer) clearInterval(lockoutTimer);
+      syncAuthUi();
+      lockoutTimer = setInterval(() => {
+        lockoutRemaining -= 1;
+        if (lockoutRemaining <= 0) {
+          lockoutRemaining = 0;
+          clearInterval(lockoutTimer);
+          lockoutTimer = null;
+        }
+        syncAuthUi();
+      }, 1000);
+    }
+
+    async function apiFetch(url, opts = {}) {
+      const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+      try {
+        const r = await fetch(url, {
+          method: opts.method || "GET",
+          headers,
+          body: opts.body,
+          credentials: "include",
+          cache: "no-store"
+        });
+        let data = {};
+        try {
+          data = await r.json();
+        } catch (_) {
+          data = { error: `HTTP ${r.status}` };
+        }
+
+        if (r.status === 429) {
+          const retryAfter = Number(r.headers.get("Retry-After") || data.retry_after || 60);
+          startLockoutCountdown(retryAfter);
+          logLine(`[auth] Rate limited / locked (${retryAfter}s).`, "acc", data);
+          return { ok: false, status: 429, data };
+        }
+
+        if (r.status === 401) {
+          authenticatedUser = "";
+          syncAuthUi();
+          logLine("[auth] Session expired or missing. Please sign in.", "acc", data);
+          openAuthModal();
+          return { ok: false, status: 401, data };
+        }
+
+        if (!r.ok) {
+          const msg = data.error || data.detail || `Request failed (${r.status})`;
+          logLine(`[error ${r.status}] ${msg}`, "acc", data);
+          return { ok: false, status: r.status, data };
+        }
+
+        return { ok: true, status: r.status, data };
+      } catch (err) {
+        bridgeOnline = false;
+        syncAuthUi();
+        logLine(`[bridge] Network error: ${err && err.message ? err.message : "unreachable"}`, "acc");
+        return { ok: false, status: 0, data: { error: "network_error" } };
+      }
+    }
+
+    function openAuthModal() {
+      const modal = document.getElementById("auth-modal");
+      if (!modal) return;
+      document.getElementById("auth-modal-err").textContent = "";
+      modal.classList.add("open");
+      const userEl = document.getElementById("auth-user-id");
+      if (userEl) userEl.focus();
+    }
+    function closeAuthModal() {
+      const modal = document.getElementById("auth-modal");
+      if (modal) modal.classList.remove("open");
+    }
+
+    async function submitAuthLogin() {
+      const userId = document.getElementById("auth-user-id").value.trim();
+      const passkey = document.getElementById("auth-passkey").value;
+      const errEl = document.getElementById("auth-modal-err");
+      const btn = document.getElementById("auth-submit-btn");
+      if (!userId || !passkey) {
+        errEl.textContent = "User ID and passkey are required.";
+        return;
+      }
+      btn.disabled = true;
+      errEl.textContent = "";
+      const res = await apiFetch("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ user_id: userId, passkey })
+      });
+      btn.disabled = false;
+      if (res.ok) {
+        authenticatedUser = res.data.user_id || userId;
+        lockoutRemaining = 0;
+        if (lockoutTimer) { clearInterval(lockoutTimer); lockoutTimer = null; }
+        document.getElementById("auth-passkey").value = "";
+        closeAuthModal();
+        syncAuthUi();
+        logLine(`[auth] Signed in as ${authenticatedUser}.`, "ai", res.data);
+      } else {
+        errEl.textContent = res.data.error || `Login failed (${res.status})`;
+      }
+    }
+
+    async function logoutSession() {
+      await apiFetch("/api/auth/logout", { method: "POST", body: "{}" });
+      authenticatedUser = "";
+      syncAuthUi();
+      logLine("[auth] Session closed.", "sys");
+    }
 
     function toggleRail() {
       railOpen = !railOpen;
@@ -377,65 +650,109 @@
       renderRail();
     }
     function renderRail() {
+      const listEl = document.getElementById("rail-list");
+      if (!listEl) return;
       const list = MODULES.filter(m => suite === "dc" ? m[2] === "dc" : m[2] !== "dc");
-      document.getElementById("rail-list").innerHTML = list.map(m =>
-        `<div class="rail-item" onclick="onSelectMod('${m[0]}')"><b>[${m[0]}]</b> ${m[1]}</div>`
-      ).join("");
+      listEl.replaceChildren();
+      for (const [code, label] of list) {
+        const item = document.createElement("div");
+        item.className = "rail-item";
+        const b = document.createElement("b");
+        b.textContent = `[${code}]`;
+        item.appendChild(b);
+        item.appendChild(document.createTextNode(` ${label}`));
+        item.addEventListener("click", () => onSelectMod(code));
+        listEl.appendChild(item);
+      }
+    }
+
+    function toggleToolDock(name, show) {
+      const sshDock = document.getElementById("ssh-dock");
+      const payloadDock = document.getElementById("payload-dock");
+      const dcDock = document.getElementById("discord-dock");
+      if (sshDock) sshDock.classList.toggle("open", name === "ssh" && !!show);
+      if (payloadDock) payloadDock.classList.toggle("open", name === "payloads" && !!show);
+      if (dcDock && show) dcDock.classList.remove("open");
     }
     function toggleDiscordDock(show, code = null) {
       const dock = document.getElementById("discord-dock");
-      dock.classList.toggle("open", show);
+      const sshDock = document.getElementById("ssh-dock");
+      const payloadDock = document.getElementById("payload-dock");
+      if (sshDock && show) sshDock.classList.remove("open");
+      if (payloadDock && show) payloadDock.classList.remove("open");
+      if (!dock) return;
+      dock.classList.toggle("open", !!show);
       if (code) document.getElementById("dc-action").value = code;
       if (show) document.getElementById("dc-guild").focus();
     }
+
     function onSelectMod(code) {
-      if (code.startsWith("D")) { toggleDiscordDock(true, code); return; }
-      runMod(code, targetInput.value.trim() || "example.com");
+      if (String(code).startsWith("D")) { toggleDiscordDock(true, code); return; }
+      if (code === "05") { toggleToolDock("ssh", true); return; }
+      if (code === "14") { toggleToolDock("payloads", true); return; }
+      const target = targetInput.value.trim() || "example.com";
+      logLine(`me -- run ${code} ${target}`, "me");
+      runMod(code, target);
+    }
+
+    async function execSshDock() {
+      const host = targetInput.value.trim();
+      const username = document.getElementById("ssh-user").value.trim();
+      const command = document.getElementById("ssh-cmd").value;
+      const port = Number(document.getElementById("ssh-port").value) || 22;
+      if (!host || !username) {
+        logLine("[ssh-dock] target host and username are required.", "acc");
+        return;
+      }
+      const extra = sanitizeExtra({ username, command, port });
+      logLine(`[ssh-dock] 05 ${username}@${host}:${port} cmd="${command}"`, "acc");
+      await runMod("05", host, extra);
+    }
+    async function execPayloadDock() {
+      const cat = document.getElementById("payload-cat").value;
+      await runMod("14", cat, sanitizeExtra({ category: cat }));
     }
     async function execDiscordDock() {
       const code = document.getElementById("dc-action").value;
       const guild = document.getElementById("dc-guild").value.trim();
-      const token = document.getElementById("dc-token").value.trim();
       const ttype = document.getElementById("dc-ttype").value;
-      const extra = {
-        token, token_type: ttype,
-        channel_prefix: document.getElementById("dc-prefix").value.trim() || "dedsec-was-here",
-        target_role: document.getElementById("dc-role").value.trim() || "member",
-        user_ids: document.getElementById("dc-uids").value.trim(),
-        dm_text: document.getElementById("dc-dm").value.trim() || "dedsec",
-        ban_reason: document.getElementById("dc-dm").value.trim() || "moderation",
-      };
+      const extra = sanitizeExtra({ token_type: ttype, guild_id: guild });
       logLine(`[discord-dock] ${code} guild=${guild || "<missing>"} type=${ttype}`, "acc");
       await runMod(code, guild || "missing_guild", extra);
     }
+
+    function renderResultPayload(d) {
+      const payload = d && d.result !== undefined ? d.result : d;
+      if (Array.isArray(d.logs)) d.logs.forEach(l => logLine(l, "sys", d));
+      logLine(JSON.stringify(payload, null, 2), "sys", d);
+      document.getElementById("drawer-evidence").textContent = JSON.stringify(d, null, 2);
+    }
     async function runMod(code, target, extra = {}) {
-      if (!bridgeOnline) { logLine("[local] start server.py for live Dedsec_3.py execution", "acc"); return; }
-      const r = await fetch("/api/run", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ code, target, extra }) });
-      const d = await r.json();
-      (d.logs || []).forEach(l => logLine(l, "sys", d));
+      if (!bridgeOnline) { logLine("[local] start server.py for live dedsec_brain.py execution", "acc"); return; }
+      const cleanExtra = sanitizeExtra(extra);
+      const res = await apiFetch("/api/run", { method: "POST", body: JSON.stringify({ code, target, extra: cleanExtra }) });
+      if (res.ok) renderResultPayload(res.data);
     }
     async function runAuto(t = null) {
       const target = (t || targetInput.value.trim() || "example.com");
       logLine(`me -- auto ${target}`, "me");
       if (!bridgeOnline) return;
-      const r = await fetch("/api/auto", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ target }) });
-      const d = await r.json();
-      (d.logs || []).forEach(l => logLine(l, "sys", d));
+      const res = await apiFetch("/api/auto", { method: "POST", body: JSON.stringify({ target }) });
+      if (res.ok) renderResultPayload(res.data);
     }
     async function runAutopilot(t = null) {
       const target = (t || targetInput.value.trim() || "example.com");
       logLine(`me -- autopilot ${target}`, "me");
       if (!bridgeOnline) return;
-      const r = await fetch("/api/autopilot", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ target }) });
-      const d = await r.json();
-      (d.logs || []).forEach(l => logLine(l, "sys", d));
-      if (d.ai_triage) logLine(`ai -- ${d.ai_triage}`, "ai", d);
+      const res = await apiFetch("/api/auto", { method: "POST", body: JSON.stringify({ target }) });
+      if (res.ok) renderResultPayload(res.data);
     }
     async function toggleLab() {
       labMode = !labMode;
       document.getElementById("lab-btn").textContent = "LAB: " + (labMode ? "ON" : "OFF");
-      if (bridgeOnline) await fetch("/api/lab", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ enabled: labMode }) });
+      if (bridgeOnline) await runMod("25", labMode ? "lab_on" : "lab_off");
     }
+
     function openDrawer(mode) {
       document.getElementById("drawer").classList.add("open");
       document.getElementById("drawer-api").style.display = mode === "api" ? "flex" : "none";
@@ -443,14 +760,18 @@
       document.getElementById("drawer-title").textContent = mode === "api" ? "API Key Config" : "Evidence Inspector";
     }
     function closeDrawer() { document.getElementById("drawer").classList.remove("open"); }
+
     async function saveApiConfig() {
-      const api_key = document.getElementById("cfg-api-key").value.trim();
-      const model = document.getElementById("cfg-model").value.trim();
-      const r = await fetch("/api/config", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ api_key, model }) });
-      const d = await r.json();
-      document.getElementById("cfg-msg").textContent = d.ok ? "Saved to config.txt & applied!" : "Error";
-      document.getElementById("key-status").textContent = "KEY: " + (d.has_gemini_key ? "SET" : "UNSET");
+      const model = document.getElementById("cfg-model").value.trim() || "gemini-2.5-flash";
+      document.getElementById("cfg-msg").textContent = "Configure GEMINI_API_KEY / GEMINI_MODEL in server env.";
+      if (!bridgeOnline) return;
+      const res = await apiFetch("/api/ai", { method: "POST", body: JSON.stringify({ prompt: `Model check: ${model}` }) });
+      if (res.ok) {
+        document.getElementById("cfg-msg").textContent = "Session active; AI route verified.";
+        logLine(`ai -- ${res.data.reply}`, "ai", res.data);
+      }
     }
+
     async function submitCmd() {
       const raw = cmdInput.value.trim();
       cmdInput.value = "";
@@ -463,16 +784,25 @@
       const modMatch = MODULES.find(m => m[0].toLowerCase() === low);
       if (modMatch) { onSelectMod(modMatch[0]); return; }
       if (!bridgeOnline) { logLine("ai -- bridge offline; start server.py", "ai"); return; }
-      const r = await fetch("/api/ai", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ prompt: raw }) });
-      const d = await r.json();
-      logLine(`ai -- ${d.reply}`, "ai", d);
+      const res = await apiFetch("/api/ai", { method: "POST", body: JSON.stringify({ prompt: raw }) });
+      if (!res.ok) return;
+      const d = res.data;
+      logLine(`ai -- ${d.reply}${d.route_code ? ` [route: ${d.route_code}]` : ""}`, "ai", d);
       if (d.route_code) onSelectMod(d.route_code);
     }
+
     cmdInput.addEventListener("keydown", e => { if (e.key === "Enter") submitCmd(); });
+    document.getElementById("auth-passkey").addEventListener("keydown", e => { if (e.key === "Enter") submitAuthLogin(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeAuthModal();
+        closeDrawer();
+      }
+    });
 
     async function loadBgMedia() {
       try {
-        const r = await fetch("/api/media", { cache: "no-store" });
+        const r = await fetch("/api/media", { cache: "no-store", credentials: "include" });
         if (!r.ok) return;
         const j = await r.json();
         if (j.video) {
@@ -485,26 +815,38 @@
 
     async function checkHealth() {
       try {
-        const r = await fetch("/api/health", { cache: "no-store" });
+        const r = await fetch("/api/health", { cache: "no-store", credentials: "include" });
         if (r.ok) {
           const j = await r.json();
           bridgeOnline = true;
           labMode = !!j.lab_mode;
+          authenticatedUser = j.user_id || "";
           document.getElementById("bridge-status").textContent = "BRIDGE: LIVE";
           document.getElementById("key-status").textContent = "KEY: " + (j.has_gemini_key ? "SET" : "UNSET");
           document.getElementById("lab-btn").textContent = "LAB: " + (labMode ? "ON" : "OFF");
           if (j.gemini_model) document.getElementById("cfg-model").value = j.gemini_model;
+          syncAuthUi();
         }
-      } catch (_) { bridgeOnline = false; }
+      } catch (_) { bridgeOnline = false; syncAuthUi(); }
     }
+
     document.addEventListener("visibilitychange", () => {
       const vid = document.getElementById("bg-video");
       if (!vid || !vid.src) return;
       if (document.hidden) vid.pause();
       else vid.play().catch(() => {});
     });
-    renderRail(); checkHealth(); loadBgMedia();
-(function playSubtleIntro() {
+
+    window.addEventListener("error", (ev) => {
+      try { logLine(`[ui-error] ${ev.message || "Script error"}`, "acc"); } catch (_) {}
+    });
+
+    renderRail();
+    syncAuthUi();
+    checkHealth();
+    loadBgMedia();
+
+    (function playSubtleIntro() {
       const SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@<>/|=+*!?";
       const targetWord = "DEDSEC";
       const titleEl = document.getElementById("intro-title");
