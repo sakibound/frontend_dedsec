@@ -1,4 +1,4 @@
-const UPSTREAM_API = "http://78.154.103.7:16669";
+const UPSTREAM_API = "http://78-154-103-7.sslip.io:16669";
 
 function hopSafeHeaders(request) {
   const headers = new Headers(request.headers);
