@@ -1,3 +1,39 @@
+const UPSTREAM_API = "http://78.154.103.7:16669";
+
+function hopSafeHeaders(request) {
+  const headers = new Headers(request.headers);
+  headers.delete("host");
+  headers.delete("content-length");
+  headers.delete("cf-connecting-ip");
+  headers.delete("cf-ray");
+  return headers;
+}
+
+async function proxyToBackend(request, url) {
+  const target = `${UPSTREAM_API}${url.pathname}${url.search}`;
+  const init = {
+    method: request.method,
+    headers: hopSafeHeaders(request),
+    body: ["GET", "HEAD"].includes(request.method) ? undefined : request.body,
+    redirect: "manual",
+  };
+  const upstreamRes = await fetch(target, init);
+
+  const resHeaders = new Headers(upstreamRes.headers);
+  // Ensure Set-Cookie arrays are preserved across Worker responses
+  if (typeof upstreamRes.headers.getSetCookie === "function") {
+    resHeaders.delete("set-cookie");
+    for (const cookie of upstreamRes.headers.getSetCookie()) {
+      resHeaders.append("set-cookie", cookie);
+    }
+  }
+  return new Response(upstreamRes.body, {
+    status: upstreamRes.status,
+    statusText: upstreamRes.statusText,
+    headers: resHeaders,
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -11,7 +47,7 @@ export default {
         ok: true,
         mode: "edge-ui-option-a",
         has_gemini_key: Boolean(env.GEMINI_API_KEY),
-        gemini_model: env.GEMINI_MODEL || "gemini-2.5-flash"
+        gemini_model: env.GEMINI_MODEL || "gemini-2.5-flash",
       });
     }
 
@@ -32,8 +68,8 @@ export default {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }]
-          })
+            contents: [{ parts: [{ text: prompt }] }],
+          }),
         }
       );
       const data = await res.json().catch(() => ({}));
@@ -44,9 +80,13 @@ export default {
       return Response.json({ prompt, reply, route_code: null });
     }
 
+    if (url.pathname.startsWith("/api/")) {
+      return proxyToBackend(request, url);
+    }
+
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
     return new Response("ASSETS binding missing", { status: 500 });
-  }
+  },
 };
