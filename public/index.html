@@ -177,11 +177,11 @@
   <section id="security-wall" aria-modal="true" aria-labelledby="wall-title">
     <div class="wall-card">
       <div class="wall-header">
-        <div class="wall-title" id="wall-title">SECURITY WALL</div>
+        <div class="wall-title" id="wall-title">Whats the password my nga?</div>
         <span class="wall-pill" id="wall-state-pill">LOCKED</span>
       </div>
       <div class="dock-note">
-        Operator entry requires <strong>Password</strong> and <strong>Passkey</strong> verified server-side.
+        Drop your <strong>Password</strong> and <strong>Passkey</strong> to get in.
       </div>
       <div class="wall-field">
         <label for="wall-password">Password</label>
@@ -348,6 +348,13 @@
       "[core] Dedsec AI identity and operator profile loaded...",
       "[launch] Dedsec by Sakib online. Pick 01-28, D1-D5, or ask AI."
     ];
+    const FAIL_MSGS = [
+      "Go home bro",
+      "Try again loser",
+      "Not for you dawg",
+      "Wrong key, dip out",
+      "Nice try, ain't getting in"
+    ];
     const ALLOWED_EXTRA_KEYS = new Set([
       "full", "port", "username", "command", "category", "fmt",
       "token_type", "guild_id", "token", "channel_prefix", "user_ids", "dm_text"
@@ -355,8 +362,9 @@
 
     let suite = "sec", bridgeOnline = false, labMode = false, railOpen = true, introDone = false, bootSeqLogged = false;
     let authenticatedUser = "", lockoutTimer = null, lockoutRemaining = 0, csrfToken = "";
-    const API_BASE = (window.DEDSEC_API_BASE || "http://78.154.103.7:16669").replace(/\/+$/, "");
+    const API_BASE = (window.DEDSEC_API_BASE || "").replace(/\/+$/, "");
     function apiUrl(path) { return API_BASE ? `${API_BASE}${path}` : path; }
+    function randomFailMsg() { return FAIL_MSGS[Math.floor(Math.random() * FAIL_MSGS.length)]; }
 
     const termBody = document.getElementById("term-body");
     const cmdInput = document.getElementById("cmd-input");
@@ -442,7 +450,7 @@
 
       if (lockoutRemaining > 0) {
         pill.textContent = `LOCKED ${lockoutRemaining}s`;
-        lockEl.textContent = `Brute-force cooldown active. Retry in ${lockoutRemaining}s.`;
+        lockEl.textContent = `Slow down bro — locked out for ${lockoutRemaining}s.`;
         statusEl.textContent = "AUTH: LOCKED";
         submitBtn.disabled = true;
         shell.classList.remove("ready");
@@ -519,7 +527,7 @@
       const errEl = document.getElementById("wall-err");
       const btn = document.getElementById("wall-submit-btn");
       if (!password || !passkey) {
-        errEl.textContent = "Password and passkey are both required.";
+        errEl.textContent = "Need both password and passkey, dawg.";
         return;
       }
       btn.disabled = true; errEl.textContent = "";
@@ -534,8 +542,12 @@
         document.getElementById("wall-passkey").value = "";
         syncAuthUi();
         logLine(`[auth] Security wall cleared for ${authenticatedUser}.`, "ai", res.data);
+      } else if (res.status === 401) {
+        errEl.textContent = randomFailMsg();
+      } else if (res.status === 429) {
+        errEl.textContent = "Slow down bro — locked out for a bit.";
       } else {
-        errEl.textContent = res.data.error || res.data.detail || `Verification failed (${res.status})`;
+        errEl.textContent = res.data.error || res.data.detail || randomFailMsg();
       }
     }
 
