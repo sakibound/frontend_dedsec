@@ -4,15 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dedsec by sakib v1 (beta)</title>
+  <!-- Custom inline SVG favicon (minimalist dark card with bold D mark) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090d'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23e11d48' stroke-opacity='0.55' stroke-width='2'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Chakra Petch,monospace' font-size='36' font-weight='700' fill='%23f4f4f5'%3ED%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    /* Theme tokens and workstation surface styling */
     :root {
       --bg: #050506;
-      --surface: rgba(11, 11, 14, 0.84);
+      --surface: rgba(11, 11, 14, 0.86);
       --border: rgba(255, 255, 255, 0.11);
       --border-strong: rgba(255, 255, 255, 0.22);
       --text: #f4f4f5;
@@ -49,7 +50,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: blur(1.2px) contrast(1.06) brightness(0.5);
+      filter: blur(1.2px) contrast(1.06) brightness(0.48);
       transform: scale(1.02);
     }
     .bg-video-scrim {
@@ -57,7 +58,7 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 35%, rgba(225, 29, 72, 0.11), rgba(5, 5, 8, 0.82) 72%);
+      background: radial-gradient(circle at 50% 35%, rgba(225, 29, 72, 0.12), rgba(5, 5, 8, 0.85) 72%);
     }
 
     .brand-name { font-family: var(--font-display); }
@@ -72,7 +73,7 @@
 
     .btn-hud {
       cursor: pointer;
-      background: rgba(0, 0, 0, 0.42);
+      background: rgba(0, 0, 0, 0.45);
       border: 1px solid var(--border-strong);
       color: var(--text-dim);
       font-family: var(--font-term);
@@ -98,7 +99,7 @@
       font-size: 11px;
       padding: 7px 9px;
       border-radius: 8px;
-      background: rgba(0, 0, 0, 0.38);
+      background: rgba(0, 0, 0, 0.4);
       border: 1px solid var(--border);
       color: var(--text-dim);
       cursor: pointer;
@@ -108,7 +109,7 @@
     .rail-item b { color: var(--accent); }
 
     .inp {
-      background: rgba(0, 0, 0, 0.52);
+      background: rgba(0, 0, 0, 0.56);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 7px 10px;
@@ -121,7 +122,7 @@
 
     .chip-btn {
       border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.48);
       color: var(--text-dim);
       font-family: var(--font-term);
       font-size: 10px;
@@ -130,34 +131,30 @@
       cursor: pointer;
       transition: border-color 0.15s ease, color 0.15s ease;
     }
-    .chip-btn:hover { border-color: var(--accent); color: var(--text); }
+    .chip-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+    .chip-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .tool-dock, .discord-dock { display: none; }
     .tool-dock.open, .discord-dock.open { display: flex; }
 
+    /* Instant color-coded one-liner styles (no typewriter lag) */
     .log-line {
-      padding: 3px 8px;
+      padding: 2px 8px;
       border-radius: 6px;
       cursor: pointer;
       white-space: pre-wrap;
       word-break: break-word;
       contain: content;
-      transition: background 0.12s ease;
     }
     .log-line:hover { background: rgba(255, 255, 255, 0.05); }
-    .line-me { color: #7dd3fc; font-weight: 600; border-left: 2px solid rgba(125, 211, 252, 0.45); padding-left: 10px; }
-    .line-ai { color: #a7f3d0; font-weight: 500; border-left: 2px solid rgba(167, 243, 208, 0.45); padding-left: 10px; }
-    .line-sys { color: rgba(244, 244, 245, 0.84); }
-    .line-acc { color: #fda4af; font-weight: 600; border-left: 2px solid rgba(225, 29, 72, 0.65); padding-left: 10px; }
-    .line-ev-msg { color: #93c5fd; border-left: 2px solid rgba(59, 130, 246, 0.65); padding-left: 10px; }
-    .line-ev-create { color: #86efac; border-left: 2px solid rgba(34, 197, 94, 0.65); padding-left: 10px; }
-    .line-ev-delete { color: #fca5a5; border-left: 2px solid rgba(239, 68, 68, 0.75); padding-left: 10px; }
-    .line-ev-mod { color: #fdba74; border-left: 2px solid rgba(249, 115, 22, 0.7); padding-left: 10px; }
-    .line-ev-rate { color: #fde047; border-left: 2px solid rgba(234, 179, 8, 0.75); padding-left: 10px; }
-    .line-ok { color: #86efac; border-left: 2px solid #22c55e; padding-left: 10px; }
+    .line-me   { color: #7dd3fc; font-weight: 600; border-left: 2px solid rgba(125, 211, 252, 0.5); padding-left: 10px; }
+    .line-ai   { color: #a7f3d0; font-weight: 500; border-left: 2px solid rgba(167, 243, 208, 0.5); padding-left: 10px; }
+    .line-sys  { color: rgba(244, 244, 245, 0.85); }
+    .line-acc  { color: #fda4af; font-weight: 600; border-left: 2px solid rgba(225, 29, 72, 0.75); padding-left: 10px; }
+    .line-ok   { color: #86efac; border-left: 2px solid #22c55e; padding-left: 10px; }
     .line-warn { color: #fde047; border-left: 2px solid #eab308; padding-left: 10px; }
-    .line-del { color: #fda4af; border-left: 2px solid #f43f5e; padding-left: 10px; }
-    .line-msg { color: #93c5fd; border-left: 2px solid #3b82f6; padding-left: 10px; }
+    .line-del  { color: #fca5a5; border-left: 2px solid #ef4444; padding-left: 10px; }
+    .line-msg  { color: #93c5fd; border-left: 2px solid #3b82f6; padding-left: 10px; }
 
     .drawer {
       position: fixed;
@@ -168,13 +165,13 @@
       z-index: 8500;
       background: rgba(11, 11, 15, 0.97);
       border-left: 1px solid var(--border-strong);
-      transition: right 0.22s ease;
+      transition: right 0.2s ease;
     }
     .drawer.open { right: 0; }
   </style>
 </head>
 <body>
-  <!-- Ambient video backdrop with fallback placeholder -->
+  <!-- Ambient video backdrop with fallback -->
   <div class="bg-video-layer">
     <video id="bg-video" autoplay loop muted playsinline preload="metadata" src="video_1.mp4" onerror="handleVideoFallback(this)"></video>
   </div>
@@ -189,13 +186,13 @@
       </div>
       <div class="font-term text-[11px] text-[#a1a1aa] flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <span id="bridge-status" class="px-2 py-0.5 rounded bg-black/40 border border-white/10">BRIDGE: CHECKING</span>
-        <span id="auth-status" class="px-2 py-0.5 rounded bg-black/40 border border-white/10">AUTH: VERIFIED</span>
-        <span id="key-status" class="px-2 py-0.5 rounded bg-black/40 border border-white/10">KEY: SERVER-MANAGED</span>
-        <button class="btn-hud active" id="type-toggle-btn" onclick="toggleTypewriter()">TYPEWRITER: ON</button>
-        <button class="btn-hud" id="skip-type-btn" onclick="skipTypewriterQueue()">SKIP TYPE</button>
+        <span id="auth-status" class="px-2 py-0.5 rounded bg-black/40 border border-white/10">AUTH: GUEST</span>
+        <span id="job-status" class="px-2 py-0.5 rounded bg-black/40 border border-white/10">JOB: IDLE</span>
+        <button class="btn-hud" id="ai-type-btn" onclick="toggleAiTypewriter()">AI TYPE: OFF</button>
         <button class="btn-hud" id="demo-logs-btn" onclick="runDemoActivityLogs()">DEMO LOGS</button>
         <button class="btn-hud" id="rail-btn" onclick="toggleRail()">DECK: ON</button>
         <button class="btn-hud" id="lab-btn" onclick="toggleLab()">LAB: OFF</button>
+        <button class="btn-hud" id="auth-btn" onclick="openAuthModal()">LOGIN</button>
         <button class="btn-hud" onclick="lockWorkstation()">LOCK</button>
         <button class="btn-hud" onclick="openDrawer()">DRAWER</button>
       </div>
@@ -222,8 +219,14 @@
           <button class="chip-btn" onclick="toggleToolDock('ssh', true)">SSH (05)</button>
           <button class="chip-btn" onclick="toggleToolDock('payloads', true)">PAYLOADS (14)</button>
           <button class="chip-btn" onclick="toggleDiscordDock(true)">LEGACY D1-D5</button>
+          <button class="chip-btn" id="cancel-job-btn" onclick="cancelActiveJob()" disabled>CANCEL JOB</button>
           <button class="chip-btn" onclick="runMod('24','vault')">vault</button>
           <button class="chip-btn" onclick="runMod('22','json')">export</button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+          <div id="job-progress-bar" class="h-full w-0 bg-[#e11d48] transition-[width] duration-150"></div>
         </div>
 
         <!-- SSH Dock -->
@@ -235,16 +238,11 @@
           <div class="flex gap-2 flex-wrap items-center">
             <input id="ssh-user" class="inp w-[150px]" placeholder="username" />
             <select id="ssh-cmd" class="inp">
-              <option value="hostname">hostname</option>
-              <option value="whoami">whoami</option>
-              <option value="id">id</option>
-              <option value="uptime">uptime</option>
-              <option value="uname -a">uname -a</option>
-              <option value="df -h">df -h</option>
-              <option value="free -h">free -h</option>
-              <option value="ss -lnt">ss -lnt</option>
-              <option value="systemctl --failed">systemctl --failed</option>
-              <option value="last -n 10">last -n 10</option>
+              <option value="hostname">hostname</option><option value="whoami">whoami</option>
+              <option value="id">id</option><option value="uptime">uptime</option>
+              <option value="uname -a">uname -a</option><option value="df -h">df -h</option>
+              <option value="free -h">free -h</option><option value="ss -lnt">ss -lnt</option>
+              <option value="systemctl --failed">systemctl --failed</option><option value="last -n 10">last -n 10</option>
             </select>
             <input id="ssh-port" class="inp w-[88px]" type="number" min="1" max="65535" value="22" />
             <button class="bg-white text-[#050506] font-term text-[11px] font-bold px-3.5 py-1.5 rounded-full cursor-pointer" onclick="execSshDock()">RUN 05</button>
@@ -300,18 +298,15 @@
             <input id="dc-uids" class="inp w-[180px]" placeholder="user_ids (comma/space)" />
             <input id="dc-dm" class="inp w-[160px]" placeholder="dm / ban reason" />
           </div>
-          <div class="text-[#a1a1aa] text-[10px] leading-snug">
-            Live telemetry supports message sent, channel created/deleted, member kick/ban, and 429 retry-after events from backend responses.
-          </div>
         </div>
 
         <!-- Terminal / Event Stream -->
-        <div class="flex-1 min-h-[280px] rounded-xl border border-white/10 bg-[#06060a]/88 flex flex-col overflow-hidden font-term">
+        <div class="flex-1 min-h-[280px] rounded-xl border border-white/10 bg-[#06060a]/90 flex flex-col overflow-hidden font-term">
           <div class="px-3 py-2 bg-[#0c0c10]/95 border-b border-white/10 flex justify-between items-center gap-2 flex-wrap text-[11px] text-[#a1a1aa]">
             <div class="flex items-center gap-2.5 flex-wrap">
               <span><span class="ps1">sakib@dedsec</span>:~/workstation#</span>
               <span id="event-counters" class="text-[10px] text-rose-200/90 bg-white/5 px-2 py-0.5 rounded">
-                msg:0 | +ch:0 | -ch:0 | mod:0 | 429:0
+                msg:0 | dm:0 | +ch:0 | -ch:0 | mod:0 | 429:0
               </span>
             </div>
             <div class="flex items-center gap-1.5">
@@ -319,7 +314,7 @@
               <button class="chip-btn" onclick="clearLog()">CLEAR</button>
             </div>
           </div>
-          <div class="flex-1 px-4 py-3 overflow-y-auto text-xs leading-[1.68]" id="term-body"></div>
+          <div class="flex-1 px-4 py-3 overflow-y-auto text-xs leading-[1.62]" id="term-body"></div>
         </div>
 
         <!-- Command Input -->
@@ -329,6 +324,32 @@
           <button class="bg-white text-[#050506] text-[11px] font-bold px-3.5 py-1.5 rounded-full cursor-pointer shrink-0" onclick="submitCmd()">RUN</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Auth Login / Passkey Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-[9000] hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="surface-panel rounded-2xl w-full max-w-md p-5 flex flex-col gap-3 font-term">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold tracking-wider text-white">OPERATOR AUTHENTICATION</h2>
+        <button class="chip-btn" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="flex gap-1 bg-black/50 p-1 rounded-lg border border-white/10">
+        <button id="tab-creds" class="suite-btn active flex-1 py-1.5 text-[10px] rounded-md cursor-pointer" onclick="switchAuthTab('creds')">PASSWORD + PASSKEY</button>
+        <button id="tab-webauthn" class="suite-btn flex-1 py-1.5 text-[10px] rounded-md cursor-pointer" onclick="switchAuthTab('webauthn')">CHALLENGE</button>
+      </div>
+      <div id="auth-creds-form" class="flex flex-col gap-2">
+        <input id="auth-password" type="password" class="inp" placeholder="Operator password" />
+        <input id="auth-passkey" type="password" class="inp" placeholder="Operator passkey" />
+        <button class="bg-white text-[#050506] font-bold text-xs py-2 rounded-lg cursor-pointer" onclick="submitCredLogin()">SIGN IN</button>
+      </div>
+      <div id="auth-webauthn-form" class="hidden flex-col gap-2">
+        <input id="auth-operator" class="inp" value="sakib" placeholder="Operator ID" />
+        <button class="chip-btn" onclick="requestPasskeyChallenge()">REQUEST CHALLENGE</button>
+        <textarea id="auth-challenge-out" class="inp h-20 text-[10px]" readonly placeholder="Challenge JSON appears here..."></textarea>
+        <button class="bg-white text-[#050506] font-bold text-xs py-2 rounded-lg cursor-pointer" onclick="verifyPasskeyChallenge()">VERIFY ASSERTION</button>
+      </div>
+      <div id="auth-msg" class="text-[11px] text-rose-300 min-h-[16px]"></div>
     </div>
   </div>
 
@@ -346,7 +367,6 @@
   </aside>
 
   <script>
-    // Module catalog matching SEC (01-28) and Discord legacy suite (D1-D5)
     const MODULES = [
       ["01","OSINT Investigation","recon"],["02","DNS & Email Intelligence","recon"],["03","Network Reconnaissance","recon"],
       ["04","Website Security","sec"],["05","SSH Diagnostics","sec"],["06","Dedsec AI","sec"],
@@ -373,15 +393,18 @@
     let labMode = false;
     let railOpen = true;
     let csrfToken = "";
-    let typewriterEnabled = true;
+    let aiTypewriterEnabled = false;
     let eventsOnlyFilter = false;
+    let activeJobId = null;
+    let activeJobStop = false;
+    let lastChallengeId = "";
+    let lastChallengeValue = "";
 
-    // Queued typewriter state with cancel/skip support
-    let typeQueue = Promise.resolve();
-    let activeTypeCancel = null;
+    const evCounts = { msg: 0, dm: 0, chCreate: 0, chDelete: 0, mod: 0, rate: 0 };
 
-    // Telemetry counters for live activity stream
-    const evCounts = { msg: 0, chCreate: 0, chDelete: 0, mod: 0, rate: 0 };
+    // Batched immediate log queue (zero typewriter on activity logs)
+    const pendingLogQueue = [];
+    let rafScheduled = false;
 
     const termBody = document.getElementById("term-body");
     const cmdInput = document.getElementById("cmd-input");
@@ -389,9 +412,6 @@
 
     function handleVideoFallback(videoEl) {
       try {
-        const poster = document.createElement("canvas");
-        poster.width = 16;
-        poster.height = 16;
         videoEl.style.display = "none";
         document.querySelector(".bg-video-layer").style.background =
           "radial-gradient(circle at 25% 20%, rgba(225,29,72,0.22), #050506 70%)";
@@ -412,9 +432,19 @@
       return out;
     }
 
+    function setProgress(pct) {
+      const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+      document.getElementById("job-progress-bar").style.width = `${clamped}%`;
+    }
+
+    function setJobUiState(running, label = "IDLE") {
+      document.getElementById("job-status").textContent = `JOB: ${label}`;
+      document.getElementById("cancel-job-btn").disabled = !running;
+    }
+
     function updateEventCounters() {
       document.getElementById("event-counters").textContent =
-        `msg:${evCounts.msg} | +ch:${evCounts.chCreate} | -ch:${evCounts.chDelete} | mod:${evCounts.mod} | 429:${evCounts.rate}`;
+        `msg:${evCounts.msg} | dm:${evCounts.dm} | +ch:${evCounts.chCreate} | -ch:${evCounts.chDelete} | mod:${evCounts.mod} | 429:${evCounts.rate}`;
     }
 
     function attachInspector(el, payload) {
@@ -425,49 +455,83 @@
       });
     }
 
-    function typeIntoElement(el, text, speedMs = 13) {
-      return new Promise((resolve) => {
-        let idx = 0;
-        let finished = false;
-        let timer = null;
+    function flushPendingLogs() {
+      rafScheduled = false;
+      if (!pendingLogQueue.length) return;
+      const frag = document.createDocumentFragment();
+      const batch = pendingLogQueue.splice(0, 60);
 
-        const finishNow = () => {
-          if (finished) return;
-          finished = true;
-          if (timer) clearInterval(timer);
-          activeTypeCancel = null;
-          el.textContent = text;
-          termBody.scrollTop = termBody.scrollHeight;
-          resolve();
-        };
-
-        activeTypeCancel = finishNow;
-        el.textContent = "";
-
-        timer = setInterval(() => {
-          if (finished) return;
-          el.textContent += text.charAt(idx++);
-          termBody.scrollTop = termBody.scrollHeight;
-          if (idx >= text.length) {
-            finishNow();
-          }
-        }, speedMs);
-      });
-    }
-
-    function toggleTypewriter() {
-      typewriterEnabled = !typewriterEnabled;
-      const btn = document.getElementById("type-toggle-btn");
-      btn.textContent = "TYPEWRITER: " + (typewriterEnabled ? "ON" : "OFF");
-      btn.classList.toggle("active", typewriterEnabled);
-      if (!typewriterEnabled) skipTypewriterQueue();
-    }
-
-    function skipTypewriterQueue() {
-      if (typeof activeTypeCancel === "function") {
-        activeTypeCancel();
+      for (const item of batch) {
+        const el = document.createElement("div");
+        el.className = `log-line ${item.cls}`;
+        el.dataset.isEvent = item.isEvent ? "1" : "0";
+        if (eventsOnlyFilter && !item.isEvent) el.style.display = "none";
+        el.textContent = item.text;
+        attachInspector(el, item.record);
+        frag.appendChild(el);
       }
-      typeQueue = Promise.resolve();
+
+      termBody.appendChild(frag);
+      termBody.scrollTop = termBody.scrollHeight;
+
+      if (pendingLogQueue.length) {
+        rafScheduled = true;
+        requestAnimationFrame(flushPendingLogs);
+      }
+    }
+
+    function appendLogImmediate(text, kind = "sys", record = null, isEvent = false) {
+      const lines = String(text ?? "").split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (!lines.length) return;
+      const cls = {
+        me: "line-me",
+        ai: "line-ai",
+        acc: "line-acc",
+        ok: "line-ok",
+        warn: "line-warn",
+        del: "line-del",
+        msg: "line-msg",
+        sys: "line-sys"
+      }[kind] || "line-sys";
+
+      for (const line of lines) {
+        pendingLogQueue.push({
+          text: line,
+          cls,
+          record: record || { ts: new Date().toISOString(), kind, text: line },
+          isEvent
+        });
+      }
+      if (!rafScheduled) {
+        rafScheduled = true;
+        requestAnimationFrame(flushPendingLogs);
+      }
+    }
+
+    function appendAiReply(text, record = null) {
+      if (!aiTypewriterEnabled) {
+        appendLogImmediate(text, "ai", record, false);
+        return;
+      }
+      const el = document.createElement("div");
+      el.className = "log-line line-ai";
+      el.dataset.isEvent = "0";
+      attachInspector(el, record || { text });
+      termBody.appendChild(el);
+      let i = 0;
+      const full = String(text || "");
+      const timer = setInterval(() => {
+        el.textContent = full.slice(0, ++i);
+        termBody.scrollTop = termBody.scrollHeight;
+        if (i >= full.length) clearInterval(timer);
+      }, 10);
+    }
+
+    function toggleAiTypewriter() {
+      aiTypewriterEnabled = !aiTypewriterEnabled;
+      const btn = document.getElementById("ai-type-btn");
+      btn.textContent = "AI TYPE: " + (aiTypewriterEnabled ? "ON" : "OFF");
+      btn.classList.toggle("active", aiTypewriterEnabled);
     }
 
     function toggleEventsOnly() {
@@ -479,61 +543,8 @@
       }
     }
 
-    function logLine(text, kind = "sys", record = null, opts = {}) {
-      const lines = String(text ?? "").split(/\r?\n/).filter((l) => l.trim().length > 0);
-      if (!lines.length) return;
-
-      const useTypewriter = opts.typewriter !== undefined ? opts.typewriter : (typewriterEnabled && kind === "ai");
-      const speedMs = opts.speedMs || 13;
-      const isEvent = !!opts.isEvent;
-
-      const kindClass = {
-        me: "line-me",
-        ai: "line-ai",
-        acc: "line-acc",
-        ev_msg: "line-msg",
-        ev_create: "line-ok",
-        ev_delete: "line-del",
-        ev_mod: "line-warn",
-        ev_rate: "line-warn",
-        ok: "line-ok",
-        warn: "line-warn",
-        del: "line-del",
-        msg: "line-msg",
-        sys: "line-sys"
-      }[kind] || "line-sys";
-
-      for (const line of lines) {
-        const el = document.createElement("div");
-        el.className = `log-line ${kindClass}`;
-        el.dataset.isEvent = isEvent ? "1" : "0";
-        if (eventsOnlyFilter && !isEvent) el.style.display = "none";
-
-        const payload = record || { ts: new Date().toISOString(), kind, text: line };
-        attachInspector(el, payload);
-        termBody.appendChild(el);
-
-        if (useTypewriter) {
-          typeQueue = typeQueue.then(() => typeIntoElement(el, line, speedMs));
-        } else {
-          el.textContent = line;
-        }
-      }
-      termBody.scrollTop = termBody.scrollHeight;
-    }
-
-    function normalizeEvent(ev) {
-      if (typeof ev === "string") {
-        return { type: "log", message: ev, ts: new Date().toISOString() };
-      }
-      if (!ev || typeof ev !== "object") {
-        return { type: "log", message: String(ev), ts: new Date().toISOString() };
-      }
-      return ev;
-    }
-
     function formatOneLiner(ev) {
-      const item = normalizeEvent(ev);
+      const item = (ev && typeof ev === "object") ? ev : { type: "log", message: String(ev ?? "") };
       const rawType = String(item.type || item.event || item.action || "info").toLowerCase();
 
       if (rawType.includes("channel_created") || rawType === "ch_create" || rawType === "channel_create") {
@@ -541,6 +552,9 @@
       }
       if (rawType.includes("channel_deleted") || rawType === "ch_delete" || rawType === "channel_delete") {
         return { text: `channel deleted #${item.name || item.channel || item.channel_id || "channel"}`, kind: "del", counter: "chDelete", item };
+      }
+      if (rawType.includes("dm_sent") || (rawType.includes("msg") && item.user_id && !item.channel)) {
+        return { text: `dm sent to ${item.user || item.user_id || "user"}`, kind: "msg", counter: "dm", item };
       }
       if (rawType.includes("msg") || rawType.includes("message") || rawType === "flood_msg") {
         const ch = item.channel || item.channel_name || item.channel_id || "channel";
@@ -557,28 +571,28 @@
         const wait = item.retry_after ?? item.wait ?? 1;
         return { text: `slowed down (${wait}s)`, kind: "warn", counter: "rate", item };
       }
+      if (rawType === "policy" || rawType === "warn") {
+        return { text: item.message || rawType, kind: "warn", counter: null, item };
+      }
+      if (rawType === "error") {
+        return { text: item.message || "error", kind: "acc", counter: null, item };
+      }
       if (rawType === "done" || rawType === "complete") {
         return { text: item.message || "finished", kind: "ok", counter: null, item };
       }
-      const msg = item.message || item.text || rawType;
-      return { text: String(msg), kind: "sys", counter: null, item };
+      return { text: String(item.message || item.text || rawType), kind: "sys", counter: null, item };
     }
 
     function renderActivityEvent(ev, fullRecord) {
-      const formatted = formatOneLiner(ev);
-      if (formatted.counter === "msg") evCounts.msg += formatted.count || 1;
-      else if (formatted.counter === "chCreate") evCounts.chCreate += 1;
-      else if (formatted.counter === "chDelete") evCounts.chDelete += 1;
-      else if (formatted.counter === "mod") evCounts.mod += 1;
-      else if (formatted.counter === "rate") evCounts.rate += 1;
-      if (formatted.counter) updateEventCounters();
-
-      logLine(
-        formatted.text,
-        formatted.kind,
-        { event: formatted.item, response: fullRecord },
-        { typewriter: typewriterEnabled, speedMs: 9, isEvent: true }
-      );
+      const f = formatOneLiner(ev);
+      if (f.counter === "msg") evCounts.msg += f.count || 1;
+      else if (f.counter === "dm") evCounts.dm += 1;
+      else if (f.counter === "chCreate") evCounts.chCreate += 1;
+      else if (f.counter === "chDelete") evCounts.chDelete += 1;
+      else if (f.counter === "mod") evCounts.mod += 1;
+      else if (f.counter === "rate") evCounts.rate += 1;
+      if (f.counter) updateEventCounters();
+      appendLogImmediate(f.text, f.kind, { event: f.item, response: fullRecord }, true);
     }
 
     function extractLogsAndEvents(d) {
@@ -590,7 +604,6 @@
       const events = []
         .concat(Array.isArray(d.events) ? d.events : [])
         .concat(Array.isArray(resObj.events) ? resObj.events : []);
-
       if (Array.isArray(d.tool_runs)) {
         for (const run of d.tool_runs) {
           if (!run || typeof run !== "object") continue;
@@ -606,51 +619,86 @@
     }
 
     function renderResultPayload(d) {
-      const record = d && typeof d === "object" ? d : { value: d };
+      const record = (d && typeof d === "object") ? d : { value: d };
       const { logs, events } = extractLogsAndEvents(record);
-
-      for (const ev of events) {
-        renderActivityEvent(ev, record);
-      }
-      for (const l of logs) {
-        logLine(l, "sys", record, { typewriter: typewriterEnabled, speedMs: 9, isEvent: true });
-      }
+      for (const ev of events) renderActivityEvent(ev, record);
+      for (const l of logs) appendLogImmediate(l, "sys", record, true);
       if (!events.length && !logs.length) {
-        const statusText = record.status || (record.ok ? "completed" : "done");
-        const modText = record.module ? `${record.module} ` : "";
-        logLine(`${modText}${statusText} (click for details)`, "sys", record, { typewriter: false, isEvent: false });
+        appendLogImmediate(`${record.module ? record.module + " " : ""}${record.status || "done"} (click for details)`, "sys", record, false);
       }
-
       document.getElementById("drawer-status").textContent = "Latest payload loaded";
       document.getElementById("drawer-evidence").textContent = JSON.stringify(record, null, 2);
     }
 
     function clearLog() {
-      skipTypewriterQueue();
+      pendingLogQueue.length = 0;
       termBody.innerHTML = "";
     }
 
     function runDemoActivityLogs() {
-      const demoPayload = {
-        ok: true,
+      const demo = {
         module: "D5",
-        preview_mode: true,
         events: [
           { type: "channel_deleted", name: "general", id: "11001" },
           { type: "channel_created", name: "dedsec-1", id: "11002" },
-          { type: "msg_sent", channel: "dedsec-1", channel_id: "11002", count: 5 },
-          { type: "429_retry_after", retry_after: 1.4 },
-          { type: "member_banned", user: "987654321", reason: "audit test" }
-        ],
-        logs: ["nuke pipeline finished"],
-        result: { status: "preview_complete", guild_id: "demo-guild", channels_cycled: 1 }
+          { type: "msg_sent", channel: "dedsec-1", count: 5 },
+          { type: "rate_limit", retry_after: 1.2 },
+          { type: "member_banned", user_id: "987654321" },
+          { type: "done", message: "nuke pipeline finished" }
+        ]
       };
-      logLine("me -- demo logs (offline preview)", "me", demoPayload, { typewriter: false });
-      renderResultPayload(demoPayload);
+      appendLogImmediate("me -- demo logs", "me", demo, false);
+      renderResultPayload(demo);
     }
 
-    async function streamJobSse(jobId, fallbackRecord) {
+    // Dual-channel live reader: SSE + simultaneous 350ms incremental events.slice(cursor) poller
+    async function consumeJobLive(jobId) {
+      activeJobId = jobId;
+      activeJobStop = false;
+      setJobUiState(true, "RUNNING");
+      setProgress(5);
+
+      let cursor = 0;
+      let finished = false;
       const seenKeys = new Set();
+
+      const applyEvent = (ev, raw) => {
+        const k = JSON.stringify(ev);
+        if (seenKeys.has(k)) return;
+        seenKeys.add(k);
+        renderActivityEvent(ev, raw);
+      };
+
+      const pollTimer = setInterval(async () => {
+        if (finished || activeJobStop) return;
+        try {
+          const r = await fetch(`/api/jobs/${encodeURIComponent(jobId)}`, {
+            credentials: "include",
+            cache: "no-store"
+          });
+          if (!r.ok) return;
+          const d = await r.json();
+          if (typeof d.progress === "number") setProgress(d.progress);
+          const events = Array.isArray(d.events) ? d.events : [];
+          if (cursor < events.length) {
+            const slice = events.slice(cursor);
+            cursor = events.length;
+            for (const ev of slice) applyEvent(ev, d);
+          }
+          const st = String(d.status || "").toLowerCase();
+          if (st === "completed" || st === "failed" || st === "done") {
+            finished = true;
+            clearInterval(pollTimer);
+            setProgress(100);
+            if (d.error) appendLogImmediate(`error: ${d.error}`, "acc", d, true);
+            if (d.result) {
+              document.getElementById("drawer-evidence").textContent = JSON.stringify(d.result, null, 2);
+            }
+            setJobUiState(false, st.toUpperCase());
+          }
+        } catch (_) {}
+      }, 350);
+
       try {
         const resp = await fetch(`/api/jobs/${encodeURIComponent(jobId)}/stream`, {
           method: "GET",
@@ -658,108 +706,61 @@
           cache: "no-store",
           headers: { Accept: "text/event-stream" }
         });
-        if (resp.status === 401) {
-          window.location.replace("/login?next=" + encodeURIComponent(window.location.pathname || "/"));
-          return true;
-        }
-        if (!resp.ok || !resp.body) return false;
+        if (resp.ok && resp.body) {
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder();
+          let buf = "";
 
-        const reader = resp.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let doneSignal = false;
+          while (!finished && !activeJobStop) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const frames = buf.split(/\r?\n\r?\n/);
+            buf = frames.pop() || "";
 
-        while (!doneSignal) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const frames = buffer.split(/\r?\n\r?\n/);
-          buffer = frames.pop() || "";
-
-          for (const frame of frames) {
-            const dataLines = frame
-              .split(/\r?\n/)
-              .filter((ln) => ln.startsWith("data:"))
-              .map((ln) => ln.slice(5).trim());
-            if (!dataLines.length) continue;
-            const raw = dataLines.join("\n");
-            let parsed = null;
-            try { parsed = JSON.parse(raw); } catch (_) { parsed = { type: "log", message: raw }; }
-
-            const dedupKey = JSON.stringify(parsed);
-            if (seenKeys.has(dedupKey)) continue;
-            seenKeys.add(dedupKey);
-
-            if (parsed && parsed.done) {
-              doneSignal = true;
-              if (parsed.result) {
-                document.getElementById("drawer-evidence").textContent = JSON.stringify(parsed.result, null, 2);
+            for (const frame of frames) {
+              const dataLines = frame
+                .split(/\r?\n/)
+                .filter((ln) => ln.startsWith("data:"))
+                .map((ln) => ln.slice(5).trim());
+              if (!dataLines.length) continue;
+              let payload;
+              try { payload = JSON.parse(dataLines.join("\n")); } catch (_) { continue; }
+              if (typeof payload.progress === "number") setProgress(payload.progress);
+              if (payload.kind === "event" && payload.event) {
+                cursor += 1;
+                applyEvent(payload.event, payload);
+              } else if (payload.kind === "error") {
+                appendLogImmediate(`error: ${payload.error || "job failed"}`, "acc", payload, true);
+                finished = true;
+              } else if (payload.kind === "done") {
+                if (Array.isArray(payload.events) && cursor < payload.events.length) {
+                  const slice = payload.events.slice(cursor);
+                  cursor = payload.events.length;
+                  for (const ev of slice) applyEvent(ev, payload);
+                }
+                if (payload.result) {
+                  document.getElementById("drawer-evidence").textContent = JSON.stringify(payload.result, null, 2);
+                }
+                finished = true;
               }
-              continue;
-            }
-            if (parsed && Array.isArray(parsed.events)) {
-              for (const ev of parsed.events) renderActivityEvent(ev, parsed);
-            } else if (parsed && parsed.type) {
-              renderActivityEvent(parsed, parsed);
-            } else if (parsed && parsed.log) {
-              logLine(parsed.log, "sys", parsed, { typewriter: typewriterEnabled, speedMs: 9, isEvent: true });
             }
           }
         }
-        return true;
       } catch (_) {
-        return false;
+        // Poller continues automatically if SSE stream drops or is buffered
+      } finally {
+        clearInterval(pollTimer);
+        activeJobId = null;
+        setJobUiState(false, activeJobStop ? "CANCELLED" : "IDLE");
       }
     }
 
-    async function pollJobUntilDone(jobId, fallbackRecord) {
-      const seen = new Set();
-      for (let i = 0; i < 180; i++) {
-        const res = await apiFetch(`/api/jobs/${encodeURIComponent(jobId)}`, { method: "GET" });
-        if (!res.ok) return;
-        const d = res.data || {};
-        const { logs, events } = extractLogsAndEvents(d);
-        for (const ev of events) {
-          const k = "ev:" + JSON.stringify(ev);
-          if (!seen.has(k)) { seen.add(k); renderActivityEvent(ev, d); }
-        }
-        for (const l of logs) {
-          const k = "lg:" + String(l);
-          if (!seen.has(k)) { seen.add(k); logLine(l, "sys", d, { typewriter: typewriterEnabled, speedMs: 9, isEvent: true }); }
-        }
-        const status = String(d.status || d.state || "").toLowerCase();
-        if (d.done || status === "completed" || status === "done" || status === "failed" || status === "error") {
-          document.getElementById("drawer-evidence").textContent = JSON.stringify(d.result !== undefined ? d : (fallbackRecord || d), null, 2);
-          return;
-        }
-        await new Promise((r) => setTimeout(r, 1000));
-      }
-    }
-
-    async function runWithLiveJob(jobPayload, legacyUrl, legacyBody) {
-      if (!bridgeOnline) { logLine("[bridge] offline", "acc", null, { typewriter: false }); return; }
-
-      const started = await apiFetch("/api/jobs/run", {
-        method: "POST",
-        body: JSON.stringify(jobPayload)
-      });
-
-      if (started.ok && started.data && started.data.job_id) {
-        const jobId = started.data.job_id;
-        const streamed = await streamJobSse(jobId, started.data);
-        if (!streamed) {
-          await pollJobUntilDone(jobId, started.data);
-        }
-        return;
-      }
-
-      if (started.status === 404 || started.status === 405 || started.status === 0) {
-        const res = await apiFetch(legacyUrl, {
-          method: "POST",
-          body: JSON.stringify(legacyBody)
-        });
-        if (res.ok) renderResultPayload(res.data);
-      }
+    async function cancelActiveJob() {
+      if (!activeJobId) return;
+      activeJobStop = true;
+      await apiFetch(`/api/jobs/${encodeURIComponent(activeJobId)}/cancel`, { method: "POST", body: "{}" });
+      appendLogImmediate("cancel signal sent", "warn", null, true);
     }
 
     async function apiFetch(url, opts = {}) {
@@ -770,25 +771,80 @@
       try {
         const r = await fetch(url, { method, headers, body: opts.body, credentials: "include", cache: "no-store" });
         if (r.status === 401) {
-          window.location.replace("/login?next=" + encodeURIComponent(window.location.pathname || "/"));
+          openAuthModal("Session required — sign in to execute.");
           return { ok: false, status: 401, data: {} };
         }
         const data = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
         if (!r.ok) {
-          logLine(`[error ${r.status}] ${data.error || data.detail || "Request failed"}`, "acc", data, { typewriter: false });
+          appendLogImmediate(`[error ${r.status}] ${data.error || data.detail || "Request failed"}`, "acc", data, false);
           return { ok: false, status: r.status, data };
         }
         return { ok: true, status: r.status, data };
       } catch (_) {
         bridgeOnline = false;
-        logLine("[bridge] Network error — use DEMO LOGS to inspect stream UI.", "acc", null, { typewriter: false });
+        appendLogImmediate("[bridge] Network error — use DEMO LOGS to inspect stream UI.", "acc", null, false);
         return { ok: false, status: 0, data: {} };
       }
     }
 
+    // Auth Modal helpers
+    function openAuthModal(msg = "") {
+      document.getElementById("auth-msg").textContent = msg;
+      const m = document.getElementById("auth-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeAuthModal() {
+      const m = document.getElementById("auth-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+    function switchAuthTab(tab) {
+      const creds = tab === "creds";
+      document.getElementById("tab-creds").classList.toggle("active", creds);
+      document.getElementById("tab-webauthn").classList.toggle("active", !creds);
+      document.getElementById("auth-creds-form").classList.toggle("hidden", !creds);
+      document.getElementById("auth-creds-form").classList.toggle("flex", creds);
+      document.getElementById("auth-webauthn-form").classList.toggle("hidden", creds);
+      document.getElementById("auth-webauthn-form").classList.toggle("flex", !creds);
+    }
+    async function submitCredLogin() {
+      const password = document.getElementById("auth-password").value;
+      const passkey = document.getElementById("auth-passkey").value;
+      const res = await apiFetch("/api/auth/login", { method: "POST", body: JSON.stringify({ password, passkey }) });
+      if (res.ok) {
+        csrfToken = res.data.csrf_token || getCookieCsrf();
+        closeAuthModal();
+        await checkSession();
+      } else {
+        document.getElementById("auth-msg").textContent = res.data.detail || "Login failed.";
+      }
+    }
+    async function requestPasskeyChallenge() {
+      const operator = document.getElementById("auth-operator").value.trim() || "sakib";
+      const res = await apiFetch("/api/auth/passkey/challenge", { method: "POST", body: JSON.stringify({ operator }) });
+      if (res.ok) {
+        lastChallengeId = res.data.challenge_id || "";
+        lastChallengeValue = res.data.challenge || "";
+        document.getElementById("auth-challenge-out").value = JSON.stringify(res.data, null, 2);
+      }
+    }
+    async function verifyPasskeyChallenge() {
+      if (!lastChallengeId) { document.getElementById("auth-msg").textContent = "Request a challenge first."; return; }
+      const res = await apiFetch("/api/auth/passkey/verify", {
+        method: "POST",
+        body: JSON.stringify({ challenge_id: lastChallengeId, assertion: { challenge: lastChallengeValue } })
+      });
+      if (res.ok) {
+        csrfToken = res.data.csrf_token || getCookieCsrf();
+        closeAuthModal();
+        await checkSession();
+      }
+    }
     async function lockWorkstation() {
       await apiFetch("/api/auth/logout", { method: "POST", body: "{}" });
-      window.location.replace("/login");
+      document.getElementById("auth-status").textContent = "AUTH: LOCKED";
+      openAuthModal("Workstation locked.");
     }
 
     function toggleRail() {
@@ -842,7 +898,7 @@
       if (code === "05") { toggleToolDock("ssh", true); return; }
       if (code === "14") { toggleToolDock("payloads", true); return; }
       const target = targetInput.value.trim() || "example.com";
-      logLine(`me -- run ${code} ${target}`, "me", null, { typewriter: false });
+      appendLogImmediate(`me -- run ${code} ${target}`, "me", null, false);
       runMod(code, target);
     }
 
@@ -851,7 +907,7 @@
       const username = document.getElementById("ssh-user").value.trim();
       const command = document.getElementById("ssh-cmd").value;
       const port = Number(document.getElementById("ssh-port").value) || 22;
-      if (!host || !username) { logLine("[ssh-dock] host and username required.", "acc", null, { typewriter: false }); return; }
+      if (!host || !username) { appendLogImmediate("[ssh-dock] host and username required.", "acc", null, false); return; }
       await runMod("05", host, sanitizeExtra({ username, command, port }));
     }
 
@@ -872,10 +928,24 @@
       const spam_message = document.getElementById("dc-spam").value.trim();
       const user_ids = document.getElementById("dc-uids").value.trim();
       const dm_text = document.getElementById("dc-dm").value.trim();
+      appendLogImmediate(`me -- exec ${code} guild=${guild || "missing"}`, "me", null, false);
       await runMod(code, guild || "missing_guild", sanitizeExtra({
         token_type, guild_id: guild, token, channel_prefix, num_channels,
         messages_per_channel, protected_channels, spam_message, user_ids, dm_text, ban_reason: dm_text
       }));
+    }
+
+    async function runWithLiveJob(jobPayload, legacyUrl, legacyBody) {
+      if (!bridgeOnline) { appendLogImmediate("[bridge] offline", "acc", null, false); return; }
+      const started = await apiFetch("/api/jobs/run", { method: "POST", body: JSON.stringify(jobPayload) });
+      if (started.ok && started.data && started.data.job_id) {
+        await consumeJobLive(started.data.job_id);
+        return;
+      }
+      if (started.status === 404 || started.status === 405 || started.status === 0) {
+        const res = await apiFetch(legacyUrl, { method: "POST", body: JSON.stringify(legacyBody) });
+        if (res.ok) renderResultPayload(res.data);
+      }
     }
 
     async function runMod(code, target, extra = {}) {
@@ -889,12 +959,8 @@
 
     async function runAuto(t = null) {
       const target = (t || targetInput.value.trim() || "example.com");
-      logLine(`me -- auto ${target}`, "me", null, { typewriter: false });
-      await runWithLiveJob(
-        { mode: "auto", target },
-        "/api/auto",
-        { target }
-      );
+      appendLogImmediate(`me -- auto ${target}`, "me", null, false);
+      await runWithLiveJob({ mode: "auto", target }, "/api/auto", { target });
     }
 
     async function runAutopilot(t = null) { return runAuto(t); }
@@ -930,7 +996,7 @@
       cmdInput.value = "";
       if (!raw) return;
 
-      logLine(`me -- ${raw}`, "me", null, { typewriter: false });
+      appendLogImmediate(`me -- ${raw}`, "me", null, false);
       const low = raw.toLowerCase();
       if (low === "clear") { clearLog(); return; }
       if (low === "demo") { runDemoActivityLogs(); return; }
@@ -940,17 +1006,15 @@
       const modMatch = MODULES.find((m) => m[0].toLowerCase() === low);
       if (modMatch) { onSelectMod(modMatch[0]); return; }
 
-      if (!bridgeOnline) { logLine("ai -- bridge offline", "ai", null, { typewriter: true }); return; }
+      if (!bridgeOnline) { appendAiReply("ai -- bridge offline"); return; }
       const res = await apiFetch("/api/ai", { method: "POST", body: JSON.stringify({ prompt: raw }) });
       if (!res.ok) return;
 
       const d = res.data || {};
-      if (d.reply) {
-        logLine(`ai -- ${d.reply}${d.route_code ? ` [route: ${d.route_code}]` : ""}`, "ai", d, { typewriter: typewriterEnabled });
-      }
+      if (d.reply) appendAiReply(`ai -- ${d.reply}${d.route_code ? ` [route: ${d.route_code}]` : ""}`, d);
       const { logs, events } = extractLogsAndEvents(d);
       for (const ev of events) renderActivityEvent(ev, d);
-      for (const l of logs) logLine(l, "sys", d, { typewriter: false, isEvent: true });
+      for (const l of logs) appendLogImmediate(l, "sys", d, true);
       if (d.result !== undefined) {
         document.getElementById("drawer-evidence").textContent = JSON.stringify(d, null, 2);
       }
@@ -958,32 +1022,32 @@
     }
 
     cmdInput.addEventListener("keydown", (e) => { if (e.key === "Enter") submitCmd(); });
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDrawer(); closeAuthModal(); } });
 
     async function checkSession() {
       try {
+        const h = await fetch("/api/health", { credentials: "include", cache: "no-store" });
+        if (h.ok) {
+          const j = await h.json();
+          bridgeOnline = true;
+          document.getElementById("bridge-status").textContent = "BRIDGE: LIVE";
+          labMode = !!j.lab_mode;
+          document.getElementById("lab-btn").textContent = "LAB: " + (labMode ? "ON" : "OFF");
+        }
         const r = await fetch("/api/me", { credentials: "include", cache: "no-store" });
         if (!r.ok) {
-          window.location.replace("/login?next=" + encodeURIComponent(window.location.pathname || "/"));
+          document.getElementById("auth-status").textContent = "AUTH: GUEST";
+          openAuthModal("Sign in to run live jobs.");
           return;
         }
         const me = await r.json();
         csrfToken = me.csrf_token || getCookieCsrf();
-        bridgeOnline = true;
-        document.getElementById("bridge-status").textContent = "BRIDGE: LIVE";
         document.getElementById("auth-status").textContent = `AUTH: ${me.user_id || "sakib"}`;
-        const h = await fetch("/api/health", { credentials: "include", cache: "no-store" });
-        if (h.ok) {
-          const j = await h.json();
-          labMode = !!j.lab_mode;
-          document.getElementById("lab-btn").textContent = "LAB: " + (labMode ? "ON" : "OFF");
-          document.getElementById("key-status").textContent = "KEY: " + (j.has_gemini_key ? "SERVER-SET" : "SERVER-UNSET");
-        }
-        logLine("[launch] Dedsec by Sakib workstation ready (server-verified session).", "sys", null, { typewriter: false });
+        appendLogImmediate("[launch] Dedsec by Sakib workstation ready (live SSE + 350ms poller).", "sys", null, false);
       } catch (_) {
         bridgeOnline = false;
         document.getElementById("bridge-status").textContent = "BRIDGE: OFFLINE";
-        logLine("[launch] Offline mode — click DEMO LOGS to test event stream & inspector.", "sys", null, { typewriter: false });
+        appendLogImmediate("[launch] Offline mode — click DEMO LOGS to test stream UI.", "sys", null, false);
       }
     }
 
