@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dedsec by Sakib — Auth Gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,700;1,700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #050506; --surface: rgba(11,11,14,0.86);
+    --border: rgba(255,255,255,0.12); --text: #f4f4f5; --text-dim: #a1a1aa;
+    --accent: #e11d48; --accent-soft: rgba(225,29,72,0.18);
+    --font-display: 'Chakra Petch', sans-serif;
+    --font-ui: 'Space Grotesk', system-ui, sans-serif;
+    --font-term: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  }
+  html, body { min-height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-ui); overflow-x: hidden; }
+  .bg-video-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #050506; }
+  #bg-video { width: 100%; height: 100%; object-fit: cover; filter: blur(1.5px) contrast(1.08) brightness(0.5); transform: scale(1.03); }
+  .bg-video-scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 35%, rgba(225,29,72,0.14), rgba(5,5,8,0.82) 72%); }
+  #intro {
+    position: fixed; inset: 0; z-index: 9999; background: #050203;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 24px;
+    opacity: 1; transition: opacity 0.4s ease, visibility 0.4s ease;
+  }
+  #intro.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  #intro-title {
+    font-family: var(--font-display); font-style: italic; font-size: clamp(56px, 16vw, 170px);
+    font-weight: 700; letter-spacing: 0.2em; padding-right: 0.2em; color: #ff1a1a; white-space: nowrap;
+    text-shadow: -2px 0 0 rgba(255,154,154,0.65), 2px 0 0 rgba(122,0,20,0.7), 0 0 28px rgba(225,29,72,0.35);
+  }
+  #intro-line { width: 0; height: 2px; background: #ff1a1a; opacity: 0.85; transition: width 0.5s ease; }
+  #intro-sub { font-family: var(--font-term); font-size: 13px; letter-spacing: 0.45em; color: #ff9a9a; opacity: 0.9; }
+  .gate-wrap {
+    position: relative; z-index: 2; min-height: 100dvh; width: 100%;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .wall-card {
+    width: min(460px, 100%); background: var(--surface); border: 1px solid rgba(225,29,72,0.55);
+    border-radius: 14px; padding: 26px 24px; display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.78); font-family: var(--font-term);
+  }
+  .wall-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .wall-title { font-family: var(--font-display); font-style: italic; font-size: 20px; font-weight: 700; letter-spacing: 0.14em; color: #ff2a3c; }
+  .wall-pill { font-size: 10px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(251,113,133,0.45); color: #fecdd3; background: var(--accent-soft); }
+  .dock-note { color: var(--text-dim); font-size: 11px; line-height: 1.45; }
+  .wall-field { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--text-dim); }
+  .inp {
+    background: rgba(0,0,0,0.55); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; color: var(--text); font-family: var(--font-term); font-size: 12px; outline: none; width: 100%;
+  }
+  .inp:focus { border-color: var(--accent); }
+  .wall-submit {
+    width: 100%; border: none; border-radius: 8px; padding: 11px 14px; cursor: pointer;
+    background: #e11d48; color: #fff; font-family: var(--font-term); font-size: 12px; font-weight: 700; letter-spacing: 0.08em;
+  }
+  .wall-submit:hover { background: #f43f5e; }
+  .wall-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+  .wall-err { min-height: 18px; font-size: 11px; color: #fb7185; }
+  .wall-lock { color: #fda4af; font-size: 11px; }
+  .wall-meta { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-dim); }
+</style>
+</head>
+<body>
+  <div class="bg-video-layer">
+    <video id="bg-video" autoplay loop muted playsinline preload="metadata" src="video_1.mp4"></video>
+  </div>
+  <div class="bg-video-scrim"></div>
+
+  <div id="intro">
+    <div id="intro-title">DEDSEC</div>
+    <div id="intro-line"></div>
+    <div id="intro-sub">by Sakib</div>
+  </div>
+
+  <main class="gate-wrap">
+    <section class="wall-card" aria-labelledby="wall-title">
+      <div class="wall-header">
+        <div class="wall-title" id="wall-title">Whats the password my nga?</div>
+        <span class="wall-pill" id="wall-state-pill">LOCKED</span>
+      </div>
+      <div class="dock-note">
+        Server-enforced gate. Drop your <strong>Password</strong> and <strong>Passkey</strong> to unlock the workstation.
+      </div>
+      <div class="wall-field">
+        <label for="wall-password">Password</label>
+        <input id="wall-password" class="inp" type="password" placeholder="operator password" autocomplete="current-password" />
+      </div>
+      <div class="wall-field">
+        <label for="wall-passkey">Passkey</label>
+        <input id="wall-passkey" class="inp" type="password" placeholder="operator passkey" autocomplete="one-time-code" />
+      </div>
+      <div class="wall-lock" id="wall-lockout"></div>
+      <div class="wall-err" id="wall-err"></div>
+      <button class="wall-submit" id="wall-submit-btn" onclick="submitLogin()">VERIFY &amp; ENTER</button>
+      <div class="wall-meta">
+        <span id="bridge-status">BRIDGE: CHECKING</span>
+        <span>EDGE-AUTH v2</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const FAIL_MSGS = [
+      "Go home bro",
+      "Try again loser",
+      "Not for you dawg",
+      "Wrong key, dip out",
+      "Nice try, ain't getting in"
+    ];
+    let lockoutTimer = null, lockoutRemaining = 0;
+
+    function randomFailMsg() {
+      return FAIL_MSGS[Math.floor(Math.random() * FAIL_MSGS.length)];
+    }
+
+    function nextPath() {
+      const p = new URLSearchParams(window.location.search).get("next") || "/";
+      if (!p.startsWith("/") || p.startsWith("//")) return "/";
+      if (p.startsWith("/login")) return "/";
+      return p;
+    }
+
+    function startLockout(sec) {
+      lockoutRemaining = Math.max(1, Number(sec) || 60);
+      const pill = document.getElementById("wall-state-pill");
+      const lockEl = document.getElementById("wall-lockout");
+      const btn = document.getElementById("wall-submit-btn");
+      if (lockoutTimer) clearInterval(lockoutTimer);
+      const tick = () => {
+        if (lockoutRemaining <= 0) {
+          clearInterval(lockoutTimer);
+          lockoutTimer = null;
+          pill.textContent = "LOCKED";
+          lockEl.textContent = "";
+          btn.disabled = false;
+          return;
+        }
+        pill.textContent = `LOCKED ${lockoutRemaining}s`;
+        lockEl.textContent = `Slow down bro — locked out for ${lockoutRemaining}s.`;
+        btn.disabled = true;
+        lockoutRemaining -= 1;
+      };
+      tick();
+      lockoutTimer = setInterval(tick, 1000);
+    }
+
+    async function submitLogin() {
+      const password = document.getElementById("wall-password").value;
+      const passkey = document.getElementById("wall-passkey").value;
+      const errEl = document.getElementById("wall-err");
+      const btn = document.getElementById("wall-submit-btn");
+      if (!password || !passkey) {
+        errEl.textContent = "Need both password and passkey, dawg.";
+        return;
+      }
+      btn.disabled = true;
+      errEl.textContent = "";
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          cache: "no-store",
+          body: JSON.stringify({ password, passkey })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.authenticated) {
+          document.getElementById("wall-password").value = "";
+          document.getElementById("wall-passkey").value = "";
+          window.location.replace(nextPath());
+          return;
+        }
+        if (res.status === 429) {
+          startLockout(Number(res.headers.get("Retry-After") || data.retry_after || 60));
+          errEl.textContent = "Slow down bro — locked out for a bit.";
+        } else {
+          errEl.textContent = randomFailMsg();
+        }
+      } catch (_) {
+        errEl.textContent = "[bridge] unreachable";
+      } finally {
+        if (lockoutRemaining <= 0) btn.disabled = false;
+      }
+    }
+
+    document.getElementById("wall-passkey").addEventListener("keydown", e => {
+      if (e.key === "Enter") submitLogin();
+    });
+    document.getElementById("wall-password").addEventListener("keydown", e => {
+      if (e.key === "Enter") submitLogin();
+    });
+
+    (async function checkSession() {
+      try {
+        const r = await fetch("/api/health", { credentials: "include", cache: "no-store" });
+        if (r.ok) {
+          const j = await r.json();
+          document.getElementById("bridge-status").textContent = "BRIDGE: LIVE";
+          if (j.authenticated) {
+            window.location.replace(nextPath());
+          }
+        }
+      } catch (_) {
+        document.getElementById("bridge-status").textContent = "BRIDGE: OFFLINE";
+      }
+    })();
+
+    (function playIntro() {
+      const SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@<>/|=+*!?";
+      const target = "DEDSEC";
+      const titleEl = document.getElementById("intro-title");
+      const lineEl = document.getElementById("intro-line");
+      const introEl = document.getElementById("intro");
+      let tick = 0;
+      const iv = setInterval(() => {
+        tick++;
+        const locked = Math.floor((tick / 14) * target.length);
+        titleEl.textContent = target.split("").map((ch, i) => i < locked ? ch : SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)]).join("");
+        if (tick === 4) lineEl.style.width = "min(420px, 70vw)";
+        if (tick >= 14) {
+          clearInterval(iv);
+          titleEl.textContent = target;
+          setTimeout(() => introEl.classList.add("hide"), 150);
+        }
+      }, 42);
+    })();
+  </script>
+</body>
+</html>
