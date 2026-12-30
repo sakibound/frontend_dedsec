@@ -10,7 +10,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #050506; --surface: rgba(11,11,14,0.72);
+    --bg: #050506; --surface: rgba(11,11,14,0.82);
     --border: rgba(255,255,255,0.10); --border-strong: rgba(255,255,255,0.20);
     --text: #f4f4f5; --text-dim: #a1a1aa;
     --accent: #e11d48; --accent-soft: rgba(225,29,72,0.16);
@@ -24,53 +24,14 @@
   ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 99px; }
 
   .bg-video-layer { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #050506; }
-  #bg-video { width: 100%; height: 100%; object-fit: cover; filter: blur(1.5px) contrast(1.08) brightness(0.55); transform: scale(1.03); }
-  .bg-video-scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 35%, rgba(225,29,72,0.08), rgba(5,5,8,0.72) 72%); }
+  #bg-video { width: 100%; height: 100%; object-fit: cover; filter: blur(1.2px) contrast(1.06) brightness(0.52); transform: scale(1.02); }
+  .bg-video-scrim { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle at 50% 35%, rgba(225,29,72,0.08), rgba(5,5,8,0.75) 72%); }
 
-  #intro {
-    position: fixed; inset: 0; z-index: 9999; background: #050203;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 24px;
-    opacity: 1; transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease;
-  }
-  #intro.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-  #intro-title {
-    font-family: var(--font-display); font-style: italic; font-size: clamp(68px, 17vw, 190px);
-    font-weight: 700; letter-spacing: 0.2em; padding-right: 0.2em; color: #ff1a1a; white-space: nowrap;
-    text-shadow: -2px 0 0 rgba(255,154,154,0.65), 2px 0 0 rgba(122,0,20,0.7), 0 0 28px rgba(225,29,72,0.35);
-  }
-  #intro-line { width: 0; height: 2px; background: #ff1a1a; opacity: 0.85; transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
-  #intro-sub { font-family: var(--font-term); font-size: 14px; letter-spacing: 0.45em; color: #ff9a9a; opacity: 0.9; }
-
-  #security-wall {
-    position: fixed; inset: 0; z-index: 9600; display: none; align-items: center; justify-content: center;
-    padding: 24px; background: radial-gradient(circle at 50% 30%, rgba(225,29,72,0.16), rgba(4,4,8,0.94) 72%);
-    backdrop-filter: blur(8px); font-family: var(--font-term);
-  }
-  #security-wall.open { display: flex; }
-  .wall-card {
-    width: min(460px, 94vw); background: rgba(10,10,15,0.94); border: 1px solid rgba(225,29,72,0.55);
-    border-radius: 14px; padding: 26px 24px; display: flex; flex-direction: column; gap: 14px;
-    box-shadow: 0 24px 70px rgba(0,0,0,0.75);
-  }
-  .wall-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .wall-title { font-family: var(--font-display); font-style: italic; font-size: 20px; font-weight: 700; letter-spacing: 0.14em; color: #ff2a3c; }
-  .wall-pill { font-size: 10px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(251,113,133,0.45); color: #fecdd3; background: rgba(225,29,72,0.16); }
-  .wall-field { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: var(--text-dim); }
-  .wall-submit {
-    width: 100%; border: none; border-radius: 8px; padding: 10px 14px; cursor: pointer;
-    background: #e11d48; color: #fff; font-family: var(--font-term); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em;
-  }
-  .wall-submit:hover { background: #f43f5e; }
-  .wall-submit:disabled { opacity: 0.5; cursor: not-allowed; }
-  .wall-err { min-height: 18px; font-size: 11px; color: #fb7185; }
-  .wall-lock { color: #fda4af; font-size: 11px; }
-
-  .app { position: relative; z-index: 2; height: 100vh; width: 100vw; padding: 12px 16px; display: flex; flex-direction: column; gap: 9px; opacity: 0; transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
-  .app.ready { opacity: 1; pointer-events: auto; }
+  .app { position: relative; z-index: 2; height: 100dvh; width: 100vw; padding: 12px 16px; display: flex; flex-direction: column; gap: 9px; }
 
   .hud-top {
     display: flex; align-items: center; justify-content: space-between; padding: 8px 14px;
-    background: var(--surface); backdrop-filter: blur(3px); border: 1px solid var(--border); border-radius: 12px; gap: 10px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; gap: 10px; flex-wrap: wrap;
   }
   .brand { display: flex; align-items: center; gap: 9px; }
   .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
@@ -84,7 +45,7 @@
 
   .workspace { flex: 1; display: flex; gap: 12px; min-height: 0; }
   .rail {
-    width: 264px; background: var(--surface); backdrop-filter: blur(3px); border: 1px solid var(--border); border-radius: 12px;
+    width: 264px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
     padding: 10px; display: flex; flex-direction: column; gap: 7px; min-height: 0;
   }
   .rail.collapsed { display: none; }
@@ -102,7 +63,7 @@
   .main { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
   .scope-bar {
     display: flex; align-items: center; gap: 8px; padding: 7px 11px;
-    background: var(--surface); backdrop-filter: blur(3px); border: 1px solid var(--border); border-radius: 10px; flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; flex-wrap: wrap;
   }
   .inp {
     background: rgba(0,0,0,0.48); border: 1px solid var(--border); border-radius: 6px;
@@ -117,92 +78,69 @@
 
   .tool-dock, .discord-dock {
     display: none; flex-direction: column; gap: 7px; padding: 10px 12px;
-    backdrop-filter: blur(3px); border-radius: 10px; font-family: var(--font-term); font-size: 11px;
+    border-radius: 10px; font-family: var(--font-term); font-size: 11px;
   }
-  .tool-dock { background: rgba(10,16,26,0.86); border: 1px solid rgba(56,189,248,0.45); }
-  .discord-dock { background: rgba(16,8,14,0.85); border: 1px solid rgba(225,29,72,0.45); }
+  .tool-dock { background: rgba(10,16,26,0.92); border: 1px solid rgba(56,189,248,0.45); }
+  .discord-dock { background: rgba(18,7,14,0.94); border: 1px solid rgba(225,29,72,0.55); }
   .tool-dock.open, .discord-dock.open { display: flex; }
   .dock-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .dock-title { color: #f43f5e; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; flex-wrap: wrap; }
   .tool-dock .dock-title { color: #7dd3fc; }
-  .dock-note { color: var(--text-dim); font-size: 10px; line-height: 1.45; }
-  .badge-warn { color: #fb7185; border: 1px solid rgba(251,113,133,0.45); background: rgba(225,29,72,0.14); padding: 2px 6px; border-radius: 5px; font-size: 10px; }
+  .dock-note { color: var(--text-dim); font-size: 10px; line-height: 1.4; }
+  .badge-legacy { color: #fda4af; border: 1px solid rgba(251,113,133,0.45); background: rgba(225,29,72,0.18); padding: 2px 6px; border-radius: 5px; font-size: 10px; }
 
   .term-wrap {
-    flex: 1; background: rgba(6,6,10,0.74); backdrop-filter: blur(2px);
+    flex: 1; background: rgba(6,6,10,0.84);
     border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; font-family: var(--font-term);
   }
   .term-bar {
     display: flex; justify-content: space-between; align-items: center; padding: 7px 12px;
-    background: rgba(12,12,16,0.82); border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-dim);
+    background: rgba(12,12,16,0.9); border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-dim);
   }
   .ps1 { color: var(--ps1-color); font-weight: 700; }
   .term-body { flex: 1; padding: 12px 16px; overflow-y: auto; font-size: 12px; line-height: 1.65; }
   .log-line { padding: 2px 6px; border-radius: 4px; cursor: pointer; white-space: pre-wrap; word-break: break-word; contain: content; }
   .line-me { color: #7dd3fc; font-weight: 600; border-left: 1px solid rgba(125,211,252,0.32); padding-left: 9px; }
   .line-ai { color: #a7f3d0; font-weight: 500; border-left: 1px solid rgba(167,243,208,0.32); padding-left: 9px; }
-  .line-sys { color: rgba(244,244,245,0.76); }
-  .line-acc { color: rgba(251,113,133,0.88); font-weight: 600; }
-  .type-cursor { display: inline-block; width: 6px; height: 11px; background: rgba(244,244,245,0.65); margin-left: 2px; vertical-align: -2px; animation: blink 0.7s steps(1, end) infinite; }
-  @keyframes blink { 0%,49%{opacity:1;} 50%,100%{opacity:0;} }
+  .line-sys { color: rgba(244,244,245,0.78); }
+  .line-acc { color: rgba(251,113,133,0.9); font-weight: 600; }
 
   .cmd-pill {
     display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 999px;
-    background: var(--surface); backdrop-filter: blur(3px); border: 1px solid var(--border-strong); font-family: var(--font-term);
+    background: var(--surface); border: 1px solid var(--border-strong); font-family: var(--font-term);
   }
   .cmd-input { flex: 1; background: transparent; border: none; outline: none; color: var(--text); font-family: var(--font-term); font-size: 12.5px; }
   .cmd-btn { border: none; cursor: pointer; background: var(--text); color: var(--bg); font-family: var(--font-term); font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
 
   .drawer {
-    position: fixed; top: 0; right: -430px; width: min(420px, 92vw); height: 100vh; z-index: 8500;
-    background: rgba(11,11,15,0.94); backdrop-filter: blur(4px); border-left: 1px solid var(--border-strong); padding: 18px;
-    display: flex; flex-direction: column; gap: 10px; transition: right 0.25s ease;
+    position: fixed; top: 0; right: -430px; width: min(420px, 92vw); height: 100dvh; z-index: 8500;
+    background: rgba(11,11,15,0.96); border-left: 1px solid var(--border-strong); padding: 18px;
+    display: flex; flex-direction: column; gap: 10px; transition: right 0.22s ease;
   }
   .drawer.open { right: 0; }
-  .drawer-box { flex: 1; background: rgba(6,6,8,0.85); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-y: auto; font-family: var(--font-term); font-size: 11.5px; white-space: pre-wrap; }
+  .drawer-box { flex: 1; background: rgba(6,6,8,0.9); border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-y: auto; font-family: var(--font-term); font-size: 11.5px; white-space: pre-wrap; }
+
+  @media (max-width: 820px) {
+    html, body { overflow: auto; height: auto; }
+    .app { height: auto; min-height: 100dvh; padding: 8px; }
+    .workspace { flex-direction: column; }
+    .rail { width: 100%; max-height: 190px; }
+    .term-wrap { min-height: 280px; }
+  }
 </style>
 </head>
 <body>
   <div class="bg-video-layer">
-    <video id="bg-video" autoplay loop muted playsinline src="video_1.mp4"></video>
+    <video id="bg-video" autoplay loop muted playsinline preload="metadata" src="video_1.mp4"></video>
   </div>
   <div class="bg-video-scrim"></div>
-
-  <div id="intro">
-    <div id="intro-title">DEDSEC</div>
-    <div id="intro-line"></div>
-    <div id="intro-sub">by Sakib</div>
-  </div>
-
-  <section id="security-wall" aria-modal="true" aria-labelledby="wall-title">
-    <div class="wall-card">
-      <div class="wall-header">
-        <div class="wall-title" id="wall-title">Whats the password my nga?</div>
-        <span class="wall-pill" id="wall-state-pill">LOCKED</span>
-      </div>
-      <div class="dock-note">
-        Drop your <strong>Password</strong> and <strong>Passkey</strong> to get in.
-      </div>
-      <div class="wall-field">
-        <label for="wall-password">Password</label>
-        <input id="wall-password" class="inp" type="password" placeholder="operator password" autocomplete="current-password" />
-      </div>
-      <div class="wall-field">
-        <label for="wall-passkey">Passkey</label>
-        <input id="wall-passkey" class="inp" type="password" placeholder="operator passkey" autocomplete="one-time-code" />
-      </div>
-      <div class="wall-lock" id="wall-lockout"></div>
-      <div class="wall-err" id="wall-err"></div>
-      <button class="wall-submit" id="wall-submit-btn" onclick="submitSecurityWall()">VERIFY &amp; ENTER</button>
-    </div>
-  </section>
 
   <div class="app" id="app-shell">
     <header class="hud-top">
       <div class="brand"><span class="brand-dot"></span><div class="brand-name">Dedsec by sakib v1 (beta)</div></div>
       <div class="hud-right">
-        <span id="bridge-status">BRIDGE: LOCAL</span>
-        <span id="auth-status">AUTH: LOCKED</span>
+        <span id="bridge-status">BRIDGE: CHECKING</span>
+        <span id="auth-status">AUTH: VERIFIED</span>
         <span id="key-status">KEY: SERVER-MANAGED</span>
         <button class="btn-hud" id="rail-btn" onclick="toggleRail()">DECK: ON</button>
         <button class="btn-hud" id="lab-btn" onclick="toggleLab()">LAB: OFF</button>
@@ -222,12 +160,12 @@
 
       <div class="main">
         <div class="scope-bar">
-          <input id="target-input" class="inp" style="flex:1;min-width:200px;" placeholder="target domain / IP / URL / CVE" />
+          <input id="target-input" class="inp" style="flex:1;min-width:180px;" placeholder="target domain / IP / URL / CVE" />
           <button class="chip-btn" onclick="runAuto()">auto</button>
-          <button class="chip-btn" onclick="runAutopilot()">AI AUTOPILOT (PENTEST+EXPLOIT)</button>
+          <button class="chip-btn" onclick="runAutopilot()">AI AUTOPILOT</button>
           <button class="chip-btn" onclick="toggleToolDock('ssh', true)">SSH (05)</button>
           <button class="chip-btn" onclick="toggleToolDock('payloads', true)">PAYLOADS (14)</button>
-          <button class="chip-btn" onclick="toggleDiscordDock(true)">D1-D5 CONSOLE</button>
+          <button class="chip-btn" onclick="toggleDiscordDock(true)">LEGACY D1-D5</button>
           <button class="chip-btn" onclick="runMod('24','vault')">vault</button>
           <button class="chip-btn" onclick="runMod('22','json')">export</button>
         </div>
@@ -263,14 +201,9 @@
           </div>
           <div class="dock-row">
             <select id="payload-cat" class="inp">
-              <option value="sqli">sqli</option>
-              <option value="xss">xss</option>
-              <option value="cmdi">cmdi</option>
-              <option value="traversal">traversal</option>
-              <option value="ssrf">ssrf</option>
-              <option value="auth">auth</option>
-              <option value="upload">upload</option>
-              <option value="api">api</option>
+              <option value="sqli">sqli</option><option value="xss">xss</option><option value="cmdi">cmdi</option>
+              <option value="traversal">traversal</option><option value="ssrf">ssrf</option><option value="auth">auth</option>
+              <option value="upload">upload</option><option value="api">api</option>
             </select>
             <button class="cmd-btn" onclick="execPayloadDock()">LOAD 14</button>
           </div>
@@ -278,7 +211,7 @@
 
         <div class="discord-dock" id="discord-dock">
           <div class="dock-title">
-            <span>DISCORD D1-D5 TERMINAL INPUT <span class="badge-warn">DISABLED BY DEFAULT — REQUIRES DEDSEC_ALLOW_DISCORD=1</span></span>
+            <span>DEDSEC LEGACY DISCORD SUITE (D1-D5) <span class="badge-legacy">SERVER-GATED</span></span>
             <button class="chip-btn" onclick="toggleDiscordDock(false)">HIDE</button>
           </div>
           <div class="dock-row">
@@ -289,24 +222,31 @@
               <option value="D4">D4 Batch Ban</option>
               <option value="D5">D5 Nuke Guild</option>
             </select>
-            <input id="dc-guild" class="inp" style="width:170px;" placeholder="Guild ID" />
-            <input id="dc-token" class="inp" style="width:240px;" type="password" placeholder="Token (Bot or User)" />
+            <input id="dc-guild" class="inp" style="width:165px;" placeholder="Guild ID" />
+            <input id="dc-token" class="inp" style="width:220px;" type="password" placeholder="Token (Bot or User)" />
             <select id="dc-ttype" class="inp"><option value="bot">bot</option><option value="user">user</option></select>
             <button class="cmd-btn" onclick="execDiscordDock()">EXEC D-OP</button>
           </div>
           <div class="dock-row">
-            <input id="dc-prefix" class="inp" style="width:160px;" placeholder="prefix (e.g. dedsec)" />
-            <input id="dc-uids" class="inp" style="width:190px;" placeholder="user_ids (comma/space)" />
-            <input id="dc-dm" class="inp" style="width:150px;" placeholder="dm / reason" />
+            <input id="dc-prefix" class="inp" style="width:140px;" placeholder="prefix (e.g. dedsec)" />
+            <input id="dc-channels" class="inp" style="width:95px;" type="number" min="1" max="100" value="20" placeholder="channels" />
+            <input id="dc-msgs" class="inp" style="width:95px;" type="number" min="1" max="50" value="10" placeholder="msgs/ch" />
+            <input id="dc-protected" class="inp" style="width:170px;" placeholder="protected (general,rules)" />
           </div>
+          <div class="dock-row">
+            <input id="dc-spam" class="inp" style="flex:1;min-width:170px;" placeholder="spam / flood text" />
+            <input id="dc-uids" class="inp" style="width:180px;" placeholder="user_ids (comma/space)" />
+            <input id="dc-dm" class="inp" style="width:160px;" placeholder="dm / ban reason" />
+          </div>
+          <div class="dock-note">Legacy B parity: supports channel count, messages/channel, protected channels, flood text, user IDs, DM/reason, and automatic 429 retry-after handling on VPS.</div>
         </div>
 
         <div class="term-wrap">
           <div class="term-bar">
-            <span><span class="ps1">sakib@dedsec</span>:~/workstation# (double-click to flush typewriter)</span>
+            <span><span class="ps1">sakib@dedsec</span>:~/workstation#</span>
             <button class="chip-btn" onclick="clearLog()">CLEAR</button>
           </div>
-          <div class="term-body" id="term-body" ondblclick="flushTypewriter()"></div>
+          <div class="term-body" id="term-body"></div>
         </div>
 
         <div class="cmd-pill">
@@ -341,95 +281,19 @@
       ["D1","Audit Flood (Legacy B)","dc"],["D2","Kick Members (Legacy B)","dc"],["D3","Ban & DM (Legacy B)","dc"],
       ["D4","Batch Ban (Legacy B)","dc"],["D5","Nuke Guild (Legacy B)","dc"]
     ];
-    const BOOT_SEQ = [
-      "[boot] Dedsec by Sakib (HEADLESS BRAIN) booting sequence...",
-      "[init] attaching glass layer & video pipeline...",
-      "[net] dialing secure tunnel -> tls1.3 handshake ok (18ms)",
-      "[core] Dedsec AI identity and operator profile loaded...",
-      "[launch] Dedsec by Sakib online. Pick 01-28, D1-D5, or ask AI."
-    ];
-    const FAIL_MSGS = [
-      "Go home bro",
-      "Try again loser",
-      "Not for you dawg",
-      "Wrong key, dip out",
-      "Nice try, ain't getting in"
-    ];
     const ALLOWED_EXTRA_KEYS = new Set([
       "full", "port", "username", "command", "category", "fmt",
-      "token_type", "guild_id", "token", "channel_prefix", "user_ids", "dm_text"
+      "token_type", "guild_id", "token", "channel_prefix", "num_channels",
+      "messages_per_channel", "protected_channels", "spam_message", "user_ids", "dm_text", "ban_reason"
     ]);
-
-    let suite = "sec", bridgeOnline = false, labMode = false, railOpen = true, introDone = false, bootSeqLogged = false;
-    let authenticatedUser = "", lockoutTimer = null, lockoutRemaining = 0, csrfToken = "";
-    const API_BASE = (window.DEDSEC_API_BASE || "").replace(/\/+$/, "");
-    function apiUrl(path) { return API_BASE ? `${API_BASE}${path}` : path; }
-    function randomFailMsg() { return FAIL_MSGS[Math.floor(Math.random() * FAIL_MSGS.length)]; }
-
+    let suite = "sec", bridgeOnline = false, labMode = false, railOpen = true, csrfToken = "";
     const termBody = document.getElementById("term-body");
     const cmdInput = document.getElementById("cmd-input");
     const targetInput = document.getElementById("target-input");
-    const typeQueue = [];
-    let activeType = null, typeRaf = null, lastFrameTs = 0, scrollPending = false;
 
-    function scheduleScroll() {
-      if (scrollPending) return;
-      scrollPending = true;
-      requestAnimationFrame(() => { termBody.scrollTop = termBody.scrollHeight; scrollPending = false; });
-    }
-    function createRow(kind, record) {
-      const el = document.createElement("div");
-      el.className = "log-line " + (kind === "me" ? "line-me" : kind === "ai" ? "line-ai" : kind === "acc" ? "line-acc" : "line-sys");
-      const payload = record || { ts: new Date().toISOString() };
-      el.onclick = () => { document.getElementById("drawer-evidence").textContent = JSON.stringify(payload, null, 2); openDrawer(); };
-      const textNode = document.createTextNode("");
-      const cursor = document.createElement("span");
-      cursor.className = "type-cursor";
-      el.appendChild(textNode); el.appendChild(cursor); termBody.appendChild(el);
-      return { el, payload, textNode, cursor };
-    }
-    function finishRow(item) {
-      item.textNode.nodeValue = item.text;
-      if (item.cursor && item.cursor.parentNode) item.cursor.remove();
-      item.payload.text = item.text;
-    }
-    function flushTypewriter() {
-      if (activeType) { finishRow(activeType); activeType = null; }
-      while (typeQueue.length) {
-        const it = typeQueue.shift();
-        const r = createRow(it.kind, it.record);
-        it.textNode = r.textNode; it.cursor = r.cursor; finishRow(it);
-      }
-      if (typeRaf) { cancelAnimationFrame(typeRaf); typeRaf = null; }
-      lastFrameTs = 0; scheduleScroll();
-    }
-    function frameTypewriter(ts) {
-      if (!lastFrameTs) lastFrameTs = ts;
-      const dt = Math.min(34, ts - lastFrameTs); lastFrameTs = ts;
-      if (!activeType) {
-        if (!typeQueue.length) { typeRaf = null; lastFrameTs = 0; return; }
-        const nxt = typeQueue.shift();
-        const r = createRow(nxt.kind, nxt.record);
-        activeType = { ...nxt, ...r, exactIdx: 0, cps: (nxt.text.length > 220 ? 380 : 220) * Math.min(3.5, 1 + typeQueue.length * 0.12) };
-      }
-      activeType.exactIdx += (activeType.cps * dt) / 1000;
-      const nextIdx = Math.min(activeType.text.length, Math.floor(activeType.exactIdx));
-      if (nextIdx !== activeType.idx) { activeType.idx = nextIdx; activeType.textNode.nodeValue = activeType.text.slice(0, nextIdx); }
-      if (activeType.idx >= activeType.text.length) { finishRow(activeType); activeType = null; }
-      if ((termBody.scrollHeight - termBody.clientHeight - termBody.scrollTop) < 90) scheduleScroll();
-      typeRaf = requestAnimationFrame(frameTypewriter);
-    }
-    function logLine(text, kind = "sys", record = null) {
-      for (const line of String(text).split(/\r?\n/)) {
-        if (!line.trim()) continue;
-        typeQueue.push({ text: line, kind, idx: 0, record: record || { ts: new Date().toISOString(), kind, text: line } });
-        if (!typeRaf) typeRaf = requestAnimationFrame(frameTypewriter);
-      }
-    }
-    function clearLog() {
-      typeQueue.length = 0; activeType = null;
-      if (typeRaf) { cancelAnimationFrame(typeRaf); typeRaf = null; }
-      lastFrameTs = 0; termBody.innerHTML = "";
+    function getCookieCsrf() {
+      const m = document.cookie.match(/(?:^|;\s*)dedsec_csrf=([^;]+)/);
+      return m ? decodeURIComponent(m[1]) : "";
     }
     function sanitizeExtra(extra) {
       if (!extra || typeof extra !== "object") return {};
@@ -439,75 +303,34 @@
       }
       return out;
     }
-
-    function syncAuthUi() {
-      const statusEl = document.getElementById("auth-status");
-      const wall = document.getElementById("security-wall");
-      const shell = document.getElementById("app-shell");
-      const pill = document.getElementById("wall-state-pill");
-      const lockEl = document.getElementById("wall-lockout");
-      const submitBtn = document.getElementById("wall-submit-btn");
-
-      if (lockoutRemaining > 0) {
-        pill.textContent = `LOCKED ${lockoutRemaining}s`;
-        lockEl.textContent = `Slow down bro — locked out for ${lockoutRemaining}s.`;
-        statusEl.textContent = "AUTH: LOCKED";
-        submitBtn.disabled = true;
-        shell.classList.remove("ready");
-        if (introDone) wall.classList.add("open");
-        return;
+    function logLine(text, kind = "sys", record = null) {
+      const frag = document.createDocumentFragment();
+      for (const line of String(text).split(/\r?\n/)) {
+        if (!line.trim()) continue;
+        const el = document.createElement("div");
+        el.className = "log-line " + (kind === "me" ? "line-me" : kind === "ai" ? "line-ai" : kind === "acc" ? "line-acc" : "line-sys");
+        el.textContent = line;
+        const payload = record || { ts: new Date().toISOString(), kind, text: line };
+        el.onclick = () => { document.getElementById("drawer-evidence").textContent = JSON.stringify(payload, null, 2); openDrawer(); };
+        frag.appendChild(el);
       }
-      lockEl.textContent = "";
-      submitBtn.disabled = false;
-
-      if (authenticatedUser) {
-        statusEl.textContent = `AUTH: ${authenticatedUser}`;
-        pill.textContent = "VERIFIED";
-        wall.classList.remove("open");
-        if (introDone) {
-          shell.classList.add("ready");
-          if (!bootSeqLogged) { bootSeqLogged = true; BOOT_SEQ.forEach(l => logLine(l, "sys")); }
-        }
-      } else {
-        statusEl.textContent = "AUTH: LOCKED";
-        pill.textContent = "LOCKED";
-        shell.classList.remove("ready");
-        if (introDone) {
-          wall.classList.add("open");
-          document.getElementById("wall-password").focus();
-        }
-      }
+      termBody.appendChild(frag);
+      termBody.scrollTop = termBody.scrollHeight;
     }
-
-    function startLockoutCountdown(seconds) {
-      lockoutRemaining = Math.max(1, Number(seconds) || 60);
-      if (lockoutTimer) clearInterval(lockoutTimer);
-      syncAuthUi();
-      lockoutTimer = setInterval(() => {
-        lockoutRemaining -= 1;
-        if (lockoutRemaining <= 0) { lockoutRemaining = 0; clearInterval(lockoutTimer); lockoutTimer = null; }
-        syncAuthUi();
-      }, 1000);
-    }
+    function clearLog() { termBody.innerHTML = ""; }
 
     async function apiFetch(url, opts = {}) {
       const headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
       const method = (opts.method || "GET").toUpperCase();
-      if (csrfToken && method !== "GET" && method !== "HEAD") headers["X-CSRF-Token"] = csrfToken;
+      const token = csrfToken || getCookieCsrf();
+      if (token && method !== "GET" && method !== "HEAD") headers["X-CSRF-Token"] = token;
       try {
-        const r = await fetch(apiUrl(url), { method, headers, body: opts.body, credentials: "include", cache: "no-store" });
-        let data = {};
-        try { data = await r.json(); } catch (_) { data = { error: `HTTP ${r.status}` }; }
-        if (r.status === 429) {
-          const retryAfter = Number(r.headers.get("Retry-After") || data.retry_after || 60);
-          startLockoutCountdown(retryAfter);
-          return { ok: false, status: 429, data };
-        }
+        const r = await fetch(url, { method, headers, body: opts.body, credentials: "include", cache: "no-store" });
         if (r.status === 401) {
-          authenticatedUser = "";
-          syncAuthUi();
-          return { ok: false, status: 401, data };
+          window.location.replace("/login?next=" + encodeURIComponent(window.location.pathname || "/"));
+          return { ok: false, status: 401, data: {} };
         }
+        const data = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
         if (!r.ok) {
           logLine(`[error ${r.status}] ${data.error || data.detail || "Request failed"}`, "acc", data);
           return { ok: false, status: r.status, data };
@@ -515,48 +338,15 @@
         return { ok: true, status: r.status, data };
       } catch (err) {
         bridgeOnline = false;
-        syncAuthUi();
-        logLine(`[bridge] Network error: ${err && err.message ? err.message : "unreachable"}`, "acc");
-        return { ok: false, status: 0, data: { error: "network_error" } };
-      }
-    }
-
-    async function submitSecurityWall() {
-      const password = document.getElementById("wall-password").value;
-      const passkey = document.getElementById("wall-passkey").value;
-      const errEl = document.getElementById("wall-err");
-      const btn = document.getElementById("wall-submit-btn");
-      if (!password || !passkey) {
-        errEl.textContent = "Need both password and passkey, dawg.";
-        return;
-      }
-      btn.disabled = true; errEl.textContent = "";
-      const res = await apiFetch("/api/auth/login", { method: "POST", body: JSON.stringify({ password, passkey }) });
-      btn.disabled = false;
-      if (res.ok) {
-        authenticatedUser = res.data.user_id || "sakib";
-        csrfToken = res.data.csrf_token || "";
-        lockoutRemaining = 0;
-        if (lockoutTimer) { clearInterval(lockoutTimer); lockoutTimer = null; }
-        document.getElementById("wall-password").value = "";
-        document.getElementById("wall-passkey").value = "";
-        syncAuthUi();
-        logLine(`[auth] Security wall cleared for ${authenticatedUser}.`, "ai", res.data);
-      } else if (res.status === 401) {
-        errEl.textContent = randomFailMsg();
-      } else if (res.status === 429) {
-        errEl.textContent = "Slow down bro — locked out for a bit.";
-      } else {
-        errEl.textContent = res.data.error || res.data.detail || randomFailMsg();
+        logLine("[bridge] Network error", "acc");
+        return { ok: false, status: 0, data: {} };
       }
     }
 
     async function lockWorkstation() {
       await apiFetch("/api/auth/logout", { method: "POST", body: "{}" });
-      authenticatedUser = "";
-      syncAuthUi();
+      window.location.replace("/login");
     }
-
     function toggleRail() {
       railOpen = !railOpen;
       document.getElementById("rail").classList.toggle("collapsed", !railOpen);
@@ -609,7 +399,7 @@
       const username = document.getElementById("ssh-user").value.trim();
       const command = document.getElementById("ssh-cmd").value;
       const port = Number(document.getElementById("ssh-port").value) || 22;
-      if (!host || !username) { logLine("[ssh-dock] target host and username are required.", "acc"); return; }
+      if (!host || !username) { logLine("[ssh-dock] host and username required.", "acc"); return; }
       await runMod("05", host, sanitizeExtra({ username, command, port }));
     }
     async function execPayloadDock() {
@@ -622,9 +412,16 @@
       const token = document.getElementById("dc-token").value.trim();
       const token_type = document.getElementById("dc-ttype").value;
       const channel_prefix = document.getElementById("dc-prefix").value.trim();
+      const num_channels = Number(document.getElementById("dc-channels").value) || 20;
+      const messages_per_channel = Number(document.getElementById("dc-msgs").value) || 10;
+      const protected_channels = document.getElementById("dc-protected").value.trim();
+      const spam_message = document.getElementById("dc-spam").value.trim();
       const user_ids = document.getElementById("dc-uids").value.trim();
       const dm_text = document.getElementById("dc-dm").value.trim();
-      await runMod(code, guild || "missing_guild", sanitizeExtra({ token_type, guild_id: guild, token, channel_prefix, user_ids, dm_text }));
+      await runMod(code, guild || "missing_guild", sanitizeExtra({
+        token_type, guild_id: guild, token, channel_prefix, num_channels,
+        messages_per_channel, protected_channels, spam_message, user_ids, dm_text, ban_reason: dm_text
+      }));
     }
     function renderResultPayload(d) {
       const payload = d && d.result !== undefined ? d.result : d;
@@ -633,7 +430,7 @@
       document.getElementById("drawer-evidence").textContent = JSON.stringify(d, null, 2);
     }
     async function runMod(code, target, extra = {}) {
-      if (!bridgeOnline) { logLine("[local] start server.py for live execution", "acc"); return; }
+      if (!bridgeOnline) { logLine("[bridge] offline", "acc"); return; }
       const res = await apiFetch("/api/run", { method: "POST", body: JSON.stringify({ code, target, extra: sanitizeExtra(extra) }) });
       if (res.ok) renderResultPayload(res.data);
     }
@@ -652,7 +449,6 @@
     }
     function openDrawer() { document.getElementById("drawer").classList.add("open"); }
     function closeDrawer() { document.getElementById("drawer").classList.remove("open"); }
-
     async function submitCmd() {
       const raw = cmdInput.value.trim(); cmdInput.value = "";
       if (!raw) return;
@@ -663,7 +459,7 @@
       if (low.startsWith("autopilot ")) { runAutopilot(raw.slice(10).trim()); return; }
       const modMatch = MODULES.find(m => m[0].toLowerCase() === low);
       if (modMatch) { onSelectMod(modMatch[0]); return; }
-      if (!bridgeOnline) { logLine("ai -- bridge offline; start server.py", "ai"); return; }
+      if (!bridgeOnline) { logLine("ai -- bridge offline", "ai"); return; }
       const res = await apiFetch("/api/ai", { method: "POST", body: JSON.stringify({ prompt: raw }) });
       if (!res.ok) return;
       logLine(`ai -- ${res.data.reply}${res.data.route_code ? ` [route: ${res.data.route_code}]` : ""}`, "ai", res.data);
@@ -671,51 +467,36 @@
     }
 
     cmdInput.addEventListener("keydown", e => { if (e.key === "Enter") submitCmd(); });
-    document.getElementById("wall-passkey").addEventListener("keydown", e => { if (e.key === "Enter") submitSecurityWall(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
 
-    async function checkHealth() {
+    async function checkSession() {
       try {
-        const r = await fetch(apiUrl("/api/health"), { cache: "no-store", credentials: "include" });
-        if (r.ok) {
-          const j = await r.json();
-          bridgeOnline = true;
-          labMode = !!j.lab_mode;
-          authenticatedUser = j.authenticated ? (j.user_id || "") : "";
-          document.getElementById("bridge-status").textContent = "BRIDGE: LIVE";
-          document.getElementById("key-status").textContent = "KEY: " + (j.has_gemini_key ? "SERVER-SET" : "SERVER-UNSET");
-          document.getElementById("lab-btn").textContent = "LAB: " + (labMode ? "ON" : "OFF");
-          syncAuthUi();
+        const r = await fetch("/api/me", { credentials: "include", cache: "no-store" });
+        if (!r.ok) {
+          window.location.replace("/login?next=" + encodeURIComponent(window.location.pathname || "/"));
+          return;
         }
-      } catch (_) { bridgeOnline = false; syncAuthUi(); }
+        const me = await r.json();
+        csrfToken = me.csrf_token || getCookieCsrf();
+        bridgeOnline = true;
+        document.getElementById("bridge-status").textContent = "BRIDGE: LIVE";
+        document.getElementById("auth-status").textContent = `AUTH: ${me.user_id || "sakib"}`;
+        const h = await fetch("/api/health", { credentials: "include", cache: "no-store" });
+        if (h.ok) {
+          const j = await h.json();
+          labMode = !!j.lab_mode;
+          document.getElementById("lab-btn").textContent = "LAB: " + (labMode ? "ON" : "OFF");
+          document.getElementById("key-status").textContent = "KEY: " + (j.has_gemini_key ? "SERVER-SET" : "SERVER-UNSET");
+        }
+        logLine("[launch] Dedsec by Sakib workstation ready (server-verified session).", "sys");
+      } catch (_) {
+        bridgeOnline = false;
+        document.getElementById("bridge-status").textContent = "BRIDGE: OFFLINE";
+      }
     }
 
     renderRail();
-    checkHealth();
-
-    (function playSubtleIntro() {
-      const SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@<>/|=+*!?";
-      const targetWord = "DEDSEC";
-      const titleEl = document.getElementById("intro-title");
-      const lineEl = document.getElementById("intro-line");
-      const introEl = document.getElementById("intro");
-      let tick = 0;
-      const iv = setInterval(() => {
-        tick++;
-        const locked = Math.floor((tick / 16) * targetWord.length);
-        titleEl.textContent = targetWord.split("").map((ch, i) => i < locked ? ch : SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)]).join("");
-        if (tick === 5) lineEl.style.width = "min(440px, 70vw)";
-        if (tick >= 16) {
-          clearInterval(iv);
-          titleEl.textContent = targetWord;
-          setTimeout(() => {
-            introEl.classList.add("hide");
-            introDone = true;
-            syncAuthUi();
-          }, 180);
-        }
-      }, 45);
-    })();
+    checkSession();
   </script>
 </body>
 </html>
